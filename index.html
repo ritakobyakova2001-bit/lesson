@@ -35,7 +35,6 @@
             margin-top: 6px; padding: 16px; font-size: 17px; font-weight: 900; border: 3px solid #ffd60a;
             border-radius: 14px; cursor: pointer; background: linear-gradient(135deg, #c1121f, #ff8500); color: #fff;
         }
-        .start-btn:disabled { opacity: 0.5; cursor: not-allowed; }
         .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
         .title-block h1 { font-size: 26px; font-weight: 900; color: #c1121f; }
         #reset-btn { background: #c1121f; border: 3px solid #ffd60a; font-size: 20px; color: #ffd60a; cursor: pointer; width: 46px; height: 46px; border-radius: 50%; }
@@ -60,7 +59,6 @@
         .result-name { font-size: 16px; font-weight: 800; margin: 10px 0; }
         @media (max-width: 640px) { .test-container { padding: 20px 16px; } .title-block h1 { font-size: 19px; } }
 
-        /* ===== ПАНЕЛЬ УЧИТЕЛЯ ===== */
         #teacher-btn {
             position: fixed; bottom: 20px; right: 20px; width: 48px; height: 48px;
             border-radius: 50%; background: #0077b6; color: #fff; border: 3px solid #ffd60a;
@@ -93,16 +91,21 @@
         .btn-danger { background: #c1121f; }
         .btn-cancel { background: #6b7c8a; }
         .empty-msg { text-align: center; color: #8a9aa8; padding: 30px; font-style: italic; }
+
+        /* Отладочный блок */
+        #debug {
+            display: none; position: fixed; bottom: 0; left: 0; right: 0;
+            background: #000; color: #0f0; font: 12px monospace; padding: 8px;
+            z-index: 9999; max-height: 140px; overflow-y: auto;
+        }
     </style>
 </head>
 <body>
     <div class="ornament-top"></div>
     <div class="ornament-bottom"></div>
 
-    <!-- Кнопка учителя -->
     <button id="teacher-btn" title="Учуутал панела">🔑</button>
 
-    <!-- Модалка учителя -->
     <div class="teacher-modal" id="teacher-modal">
         <div class="teacher-panel">
             <h2>🔑 Учуутал панела</h2>
@@ -128,10 +131,9 @@
     </div>
 
     <div class="test-container">
-        <!-- Стартовый экран -->
         <div id="start-screen" class="start-screen">
             <div class="start-title">Тыл ситимэ — Бэрэбиэркэлиир үлэ</div>
-            <div class="start-subtitle">Үлэҕин саҕалыаҥ  иннинэ ааккын уонна кылааскын суруй</div>
+            <div class="start-subtitle">Үлэҕин саҕалыаҥ иннинэ ааккын уонна кылааскын суруй</div>
             <div class="input-group">
                 <label>Аатыҥ уонна араспаанньаҥ</label>
                 <input type="text" id="student-name" placeholder="Иванов Миша">
@@ -140,10 +142,9 @@
                 <label>Кылааһыҥ</label>
                 <input type="text" id="student-class" placeholder="8 «А»">
             </div>
-            <button class="start-btn" id="start-btn" disabled>Үлэни саҕалаа →</button>
+            <button class="start-btn" id="start-btn">Үлэни саҕалаа →</button>
         </div>
 
-        <!-- Тест -->
         <div id="test-screen" style="display:none;">
             <div class="header">
                 <div class="title-block">
@@ -158,7 +159,7 @@
             </div>
             <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
             <div class="score-bar">
-                <div>Ыйытыы <span id="current-q">1</span> / <span id="total-q">15</span></div>
+                <div>Ыйытыы <span id="current-q">1</span> / <span id="total-q">20</span></div>
                 <div>Балл: <span id="score">0</span></div>
             </div>
             <div id="quiz-block">
@@ -183,16 +184,28 @@
         </div>
     </div>
 
+    <div id="debug"></div>
+
     <script>
-        // ===== 20 ВОПРОСОВ =====
+    (function() {
+        'use strict';
+
+        // Отладка: показываем ошибки на экране
+        window.addEventListener('error', function(e) {
+            var d = document.getElementById('debug');
+            if (!d) return;
+            d.style.display = 'block';
+            d.textContent += '❌ ' + e.message + ' (строка ' + e.lineno + ')\n';
+        });
+
         const QUESTIONS = [
             { q: "«Тыл ситимэ» диэн тугуй?", options: ["Тыл дорҕоонун","Тус-Туспа өйдөбүлү бэлиэтиир икки бэйэмньи тыл холбоһуута","Сурук бэлиэтэ","Этиигэ киирэр тыллар бары"], correct: 1, explanation: "Тус-Туспа өйдөбүлү бэлиэтиир икки бэйэмньи тыл холбоһуута - тыл ситимэ буолар" },
-          { q: "Тыл ситимэ хас араастааҕый?", options: ["Биир","Үс","Түөрт","Икки"], correct:3, explanation: "Тыл ситимэ икки араастаах." },
+            { q: "Тыл ситимэ хас араастааҕый?", options: ["Биир","Үс","Түөрт","Икки"], correct: 3, explanation: "Тыл ситимэ икки араастаах." },
             { q: "Тэҥҥэ холбонор ситим тугунан бэриллиэн сөбүй?", options: ["«Уонна» ситим тылынан","интонациянан(соппутуой), -лыын, лаах сыһыарыынан","«Буолан» диэн тыланан","Үөһэ этиллибит барыта киирэр "], correct: 3, explanation: "Тэҥҥэ холбонор ситимҥэ этиллибит хоруй барыта киирэр." },
             { q: "«Баһылыыр ситим хас араастааҕый?", options: ["Түөрт","Биэс","Икки","Үс"], correct: 0, explanation: "Баһылыыр ситим түөрт араастаах" },
             { q: "Баһылыыр ситимҥэ ханнык араастар баалларый?", options: ["«Уонна» ситим тыл, «Буолан» диэн тыл","Салайыы, тардыы","Салайыы, тардыы, сөпсөһүү, холбуу","Салайыы, тардыы, сөпсөһүү, сыстыы"], correct: 3, explanation: "Баһылыыр ситим араастара: Салайыы, тардыы, сыстыы, сөпсөһүү" },
             { q: "Ханнык ситимҥэ тыл уларыйбакка кэлэн сыстан биэрэрий?", options: ["Сөпсөһүү","Салайыы","Сыстыы","Тардыы"], correct: 2, explanation: "Сыстыы ситимҥэ тыл уларыйбакка эрэ кэлэн сыстан биэрэр." },
-            { q: "« Күөх халлаан» ханнык ситим буоларый?", options: ["Салайыы","Тардыы","Сыстыы","Сөпсөһүү"], correct: 2, explanation: "Сыстыы ситимэ буолар." },
+            { q: "«Күөх халлаан» ханнык ситим буоларый?", options: ["Салайыы","Тардыы","Сыстыы","Сөпсөһүү"], correct: 2, explanation: "Сыстыы ситимэ буолар." },
             { q: "«Күн таҕыста» ханнык ситим буоларый?", options: ["Тардыы","Сөпсөһүү","Салайыы","Сыстыы"], correct: 1, explanation: "Сөпсөһүү буолар." },
             { q: "«Эдьиийбинээн бардым» ханнык ситимий?.", options: ["Салайыы","Сөпсөһүү","Тардыы","Сыстыы"], correct: 0, explanation: "Салайыы ситимэ." },
             { q: "Ханнык ситим түһүк ыйытыытыгар эппиэттиирий?", options: ["Сөпсөһүү","Сыстыы","Тардыы","Салайыы"], correct: 3, explanation: "Сөпсөһүү ситимэ." },
@@ -208,13 +221,12 @@
             { q: "«эйигинниин барыам» ханнык ситимий?", options: ["сөпсөһүү","салайыы","тардыы","сыстыы"], correct: 1, explanation: "салайыы ситим." }
         ];
 
-        // ===== НАСТРОЙКИ =====
-        const TEACHER_PASSWORD = 'saha2024'; // ← пароль учителя (поменяйте)
-        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzYwj7E34hd_DyUc6xvl5uHJCQO5E0l5pb-KG6k0aKR9sjzV-Lk70i_BWTYx9qYSrqr/exec';   
-        const RESULTS_KEY = 'tylSitimeResults'; // ключ для хранения результатов
-        const DONE_PREFIX = 'tylSitimeDone_'; // ключ «ученик уже сдал»
+        const TEACHER_PASSWORD = 'saha2024';
+        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzYwj7E34hd_DyUc6xvl5uHJCQO5E0l5pb-KG6k0aKR9sjzV-Lk70i_BWTYx9qYSrqr/exec';
+        const RESULTS_KEY = 'tylSitimeResults';
+        const DONE_PREFIX = 'tylSitimeDone_';
+        const PENDING_KEY = 'tylSitimePending';
 
-        // ===== DOM =====
         const startScreen = document.getElementById('start-screen');
         const testScreen = document.getElementById('test-screen');
         const nameInput = document.getElementById('student-name');
@@ -236,21 +248,19 @@
 
         let currentIndex = 0, score = 0, answered = false, timeLeft = 15 * 60, timerInterval = null;
         let studentName = '', studentClass = '';
+        let testFinished = false;
 
-        // ===== ПРОВЕРКА ПОЛЕЙ =====
-        function checkInputs() {
-            startBtn.disabled = !(nameInput.value.trim() && classInput.value.trim());
-        }
-        nameInput.addEventListener('input', checkInputs);
-        classInput.addEventListener('input', checkInputs);
-
-        // ===== СТАРТ =====
-        startBtn.addEventListener('click', () => {
+        // Старт: проверка при клике, а не через disabled
+        startBtn.addEventListener('click', function() {
             studentName = nameInput.value.trim();
             studentClass = classInput.value.trim();
 
-            // Проверка — не сдал ли уже этот ученик
-            const key = DONE_PREFIX + studentName.toLowerCase() + '_' + studentClass.toLowerCase();
+            if (!studentName || !studentClass) {
+                alert('Ааккын уонна кылааскын толору суруй!');
+                return;
+            }
+
+            var key = DONE_PREFIX + studentName.toLowerCase() + '_' + studentClass.toLowerCase();
             if (localStorage.getItem(key)) {
                 alert('⚠️ ' + studentName + ' (' + studentClass + ') бу үлэни туттарбыт. Саҥаттаан оҥорор кыах суох.');
                 return;
@@ -263,36 +273,34 @@
             renderQuestion();
         });
 
-        // ===== ТАЙМЕР =====
         function startTimer() {
-            timerInterval = setInterval(() => {
+            timerInterval = setInterval(function() {
                 timeLeft--;
-                const m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-                timerDisplay.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+                var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
+                timerDisplay.textContent = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
                 if (timeLeft <= 0) { clearInterval(timerInterval); finishTest(); }
             }, 1000);
         }
 
-        // ===== ВОПРОСЫ =====
         function renderQuestion() {
             if (currentIndex >= QUESTIONS.length) { finishTest(); return; }
-            const q = QUESTIONS[currentIndex];
+            var q = QUESTIONS[currentIndex];
             answered = false;
-            qNumberEl.textContent = `Кыым ${currentIndex + 1}`;
+            qNumberEl.textContent = 'Кыым ' + (currentIndex + 1);
             qTextEl.textContent = q.q;
             currentQEl.textContent = currentIndex + 1;
-            progressFill.style.width = `${(currentIndex / QUESTIONS.length) * 100}%`;
+            progressFill.style.width = ((currentIndex / QUESTIONS.length) * 100) + '%';
             optionsContainer.innerHTML = '';
             explanationEl.classList.remove('show');
-            explanationEl.textContent = q.explanation;
+            explanationEl.textContent = q.explanation || '';
             nextBtn.disabled = true;
             nextBtn.textContent = 'Аныгыскы кыым →';
 
-            q.options.forEach((opt, i) => {
-                const div = document.createElement('div');
+            q.options.forEach(function(opt, i) {
+                var div = document.createElement('div');
                 div.className = 'option';
-                div.innerHTML = `<span class="option-letter">${String.fromCharCode(1040 + i)}</span><span>${opt}</span>`;
-                div.addEventListener('click', () => selectOption(i));
+                div.innerHTML = '<span class="option-letter">' + String.fromCharCode(1040 + i) + '</span><span>' + opt + '</span>';
+                div.addEventListener('click', function() { selectOption(i); });
                 optionsContainer.appendChild(div);
             });
         }
@@ -300,8 +308,8 @@
         function selectOption(index) {
             if (answered) return;
             answered = true;
-            const q = QUESTIONS[currentIndex];
-            optionsContainer.querySelectorAll('.option').forEach((opt, i) => {
+            var q = QUESTIONS[currentIndex];
+            optionsContainer.querySelectorAll('.option').forEach(function(opt, i) {
                 if (i === q.correct) opt.classList.add('correct');
                 if (i === index && i !== q.correct) opt.classList.add('wrong');
             });
@@ -311,172 +319,132 @@
             nextBtn.disabled = false;
         }
 
-        nextBtn.addEventListener('click', () => {
+        nextBtn.addEventListener('click', function() {
             currentIndex++;
             if (currentIndex >= QUESTIONS.length) finishTest();
             else renderQuestion();
         });
 
-        // ===== ФИНАЛ =====
-        let testFinished = false;
-
-async function finishTest() {
-    if (testFinished) return;
-    testFinished = true;
-    clearInterval(timerInterval);
-    quizBlock.style.display = 'none';
-    resultCard.classList.add('show');
-    progressFill.style.width = '100%';
-    document.getElementById('final-score').textContent = score;
-    document.getElementById('result-name').innerHTML = `👤 <span>${studentName}</span> — ${studentClass}`;
-    const percent = Math.round((score / QUESTIONS.length) * 100);
-    let msg = '';
-    if (percent >= 90) msg = 'Үчүгэй! Эн тиэмэни үчүгэйдик билэҕин!';
-    else if (percent >= 70) msg = 'Үчүгэй түмүк! Сорох түгэннэри хатылыахха наада.';
-    else if (percent >= 50) msg = 'Сөптөөх! Быраабылалары хатылыахха наада.';
-    else msg = 'Хатылыахха наада. Өссө төгүл холонон көр!';
-    document.getElementById('result-message').textContent = msg;
-
-    await saveResult(score);
-
-    const key = DONE_PREFIX + studentName.toLowerCase() + '_' + studentClass.toLowerCase();
-    localStorage.setItem(key, 'true');
-}
+        async function finishTest() {
+            if (testFinished) return;
+            testFinished = true;
             clearInterval(timerInterval);
             quizBlock.style.display = 'none';
             resultCard.classList.add('show');
             progressFill.style.width = '100%';
             document.getElementById('final-score').textContent = score;
-            document.getElementById('result-name').innerHTML = `👤 <span>${studentName}</span> — ${studentClass}`;
-            const percent = Math.round((score / QUESTIONS.length) * 100);
-            let msg = '';
+            document.getElementById('result-name').innerHTML = '👤 <span>' + studentName + '</span> — ' + studentClass;
+            var percent = Math.round((score / QUESTIONS.length) * 100);
+            var msg = '';
             if (percent >= 90) msg = 'Үчүгэй! Эн тиэмэни үчүгэйдик билэҕин!';
             else if (percent >= 70) msg = 'Үчүгэй түмүк! Сорох түгэннэри хатылыахха наада.';
             else if (percent >= 50) msg = 'Сөптөөх! Быраабылалары хатылыахха наада.';
             else msg = 'Хатылыахха наада. Өссө төгүл холонон көр!';
             document.getElementById('result-message').textContent = msg;
 
-            // Сохраняем результат
-            saveResult(score);
-            // Помечаем, что ученик сдал
-            const key = DONE_PREFIX + studentName.toLowerCase() + '_' + studentClass.toLowerCase();
+            await saveResult(score);
+
+            var key = DONE_PREFIX + studentName.toLowerCase() + '_' + studentClass.toLowerCase();
             localStorage.setItem(key, 'true');
         }
 
-        // ===== СОХРАНЕНИЕ РЕЗУЛЬТАТА =====
-       async function saveResult(scoreValue) {
-    const entry = {
-        name: studentName,
-        class: studentClass,
-        score: scoreValue,
-        total: QUESTIONS.length,
-        date: new Date().toLocaleString('ru-RU')
-    };
+        async function saveResult(scoreValue) {
+            var entry = {
+                name: studentName,
+                class: studentClass,
+                score: scoreValue,
+                total: QUESTIONS.length,
+                date: new Date().toLocaleString('ru-RU')
+            };
 
-    // 1. Сначала — локально (гарантированно сохраняется)
-    const results = JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]');
-    results.push(entry);
-    localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
-
-    // 2. Отправка в Google Таблицу — 3 попытки с keepalive
-    if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('http') === 0) {
-        for (let attempt = 1; attempt <= 3; attempt++) {
             try {
-                await fetch(APPS_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain' },
-                    body: JSON.stringify(entry),
-                    keepalive: true
-                });
-                console.log('[TYL] Отправлено (попытка ' + attempt + ')');
-                return;
-            } catch (e) {
-                console.log('[TYL] Попытка ' + attempt + ' не удалась:', e);
-                await new Promise(r => setTimeout(r, 1000 * attempt));
+                var results = JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]');
+                results.push(entry);
+                localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
+            } catch (e) { console.log('[TYL] localStorage error:', e); }
+
+            if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('http') === 0) {
+                for (var attempt = 1; attempt <= 3; attempt++) {
+                    try {
+                        await fetch(APPS_SCRIPT_URL, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'text/plain' },
+                            body: JSON.stringify(entry),
+                            keepalive: true
+                        });
+                        console.log('[TYL] Отправлено (попытка ' + attempt + ')');
+                        return;
+                    } catch (e) {
+                        console.log('[TYL] Попытка ' + attempt + ' не удалась:', e);
+                        await new Promise(function(r) { setTimeout(r, 1000 * attempt); });
+                    }
+                }
+                console.log('[TYL] Все попытки не удались — в очередь');
+                try {
+                    var pending = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
+                    pending.push(entry);
+                    localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+                } catch (e) {}
             }
         }
-        // 3. Если 3 попытки не помогли — в очередь на следующий визит
-        console.log('[TYL] Все попытки не удались — результат в очереди');
-        const pending = JSON.parse(localStorage.getItem('tylSitimePending') || '[]');
-        pending.push(entry);
-        localStorage.setItem('tylSitimePending', JSON.stringify(pending));
-    }
-}
 
-// Отправка «застрявших» результатов при загрузке страницы
-async function syncPending() {
-    const pending = JSON.parse(localStorage.getItem('tylSitimePending') || '[]');
-    if (pending.length === 0) return;
-    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
-    const remaining = [];
-    for (const entry of pending) {
-        try {
-            await fetch(APPS_SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain' },
-                body: JSON.stringify(entry),
-                keepalive: true
-            });
-            console.log('[TYL] Досылка из очереди:', entry.name);
-        } catch (e) {
-            remaining.push(entry);
+        async function syncPending() {
+            var pending;
+            try {
+                pending = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
+            } catch (e) { return; }
+            if (pending.length === 0) return;
+            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
+            var remaining = [];
+            for (var i = 0; i < pending.length; i++) {
+                try {
+                    await fetch(APPS_SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain' },
+                        body: JSON.stringify(pending[i]),
+                        keepalive: true
+                    });
+                    console.log('[TYL] Досылка из очереди:', pending[i].name);
+                } catch (e) {
+                    remaining.push(pending[i]);
+                }
+            }
+            try {
+                if (remaining.length > 0) {
+                    localStorage.setItem(PENDING_KEY, JSON.stringify(remaining));
+                } else {
+                    localStorage.removeItem(PENDING_KEY);
+                }
+            } catch (e) {}
         }
-    }
-    if (remaining.length > 0) {
-        localStorage.setItem('tylSitimePending', JSON.stringify(remaining));
-    } else {
-        localStorage.removeItem('tylSitimePending');
-    }
-}
-window.addEventListener('load', syncPending);
-    const results = JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]');
-    const entry = {
-        name: studentName,
-        class: studentClass,
-        score: scoreValue,
-        total: QUESTIONS.length,
-        date: new Date().toLocaleString('ru-RU')
-    };
-    results.push(entry);
-    localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
+        window.addEventListener('load', syncPending);
 
-    // Отправка в Google Таблицу
-    if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('http') === 0) {
-        fetch(APPS_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify(entry)
-        }).catch(function(e) { console.log('Server:', e); });
-    }
-}
-        // ===== ПАНЕЛЬ УЧИТЕЛЯ =====
-        const teacherBtn = document.getElementById('teacher-btn');
-        const teacherModal = document.getElementById('teacher-modal');
-        const teacherAuth = document.getElementById('teacher-auth');
-        const teacherResults = document.getElementById('teacher-results');
-        const teacherPassword = document.getElementById('teacher-password');
-        const teacherLogin = document.getElementById('teacher-login');
-        const teacherClose = document.getElementById('teacher-close');
-        const teacherLogout = document.getElementById('teacher-logout');
-        const teacherTableContainer = document.getElementById('teacher-table-container');
-        const teacherCount = document.getElementById('teacher-count');
-        const exportCsvBtn = document.getElementById('export-csv');
-        const clearResultsBtn = document.getElementById('clear-results');
+        var teacherBtn = document.getElementById('teacher-btn');
+        var teacherModal = document.getElementById('teacher-modal');
+        var teacherAuth = document.getElementById('teacher-auth');
+        var teacherResults = document.getElementById('teacher-results');
+        var teacherPassword = document.getElementById('teacher-password');
+        var teacherLogin = document.getElementById('teacher-login');
+        var teacherClose = document.getElementById('teacher-close');
+        var teacherLogout = document.getElementById('teacher-logout');
+        var teacherTableContainer = document.getElementById('teacher-table-container');
+        var teacherCount = document.getElementById('teacher-count');
+        var exportCsvBtn = document.getElementById('export-csv');
+        var clearResultsBtn = document.getElementById('clear-results');
 
-        teacherBtn.addEventListener('click', () => {
+        teacherBtn.addEventListener('click', function() {
             teacherModal.classList.add('show');
             teacherAuth.style.display = 'block';
             teacherResults.style.display = 'none';
             teacherPassword.value = '';
         });
 
-        teacherClose.addEventListener('click', () => teacherModal.classList.remove('show'));
-        teacherLogout.addEventListener('click', () => teacherModal.classList.remove('show'));
+        teacherClose.addEventListener('click', function() { teacherModal.classList.remove('show'); });
+        teacherLogout.addEventListener('click', function() { teacherModal.classList.remove('show'); });
 
-        teacherLogin.addEventListener('click', () => {
+        teacherLogin.addEventListener('click', function() {
             if (teacherPassword.value === TEACHER_PASSWORD) {
                 teacherAuth.style.display = 'none';
                 teacherResults.style.display = 'block';
@@ -486,91 +454,91 @@ window.addEventListener('load', syncPending);
             }
         });
 
-        teacherPassword.addEventListener('keypress', (e) => {
+        teacherPassword.addEventListener('keypress', function(e) {
             if (e.key === 'Enter') teacherLogin.click();
         });
 
         async function renderTeacherTable() {
-    // Сначала — с сервера (Google Таблица)
-    let results = [];
-    if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('http') === 0) {
-        try {
-            teacherTableContainer.innerHTML = '<div class="empty-msg">⏳ Загрузка с сервера...</div>';
-            const resp = await fetch(APPS_SCRIPT_URL);
-            const rows = await resp.json();
-            // Пропускаем строку заголовков
-            results = rows.slice(1).map(function(r) {
-                return {
-                    name: r[0],
-                    class: r[1],
-                    score: r[2],
-                    total: r[3],
-                    percent: r[4],
-                    date: r[5]
-                };
+            var results = [];
+            if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('http') === 0) {
+                try {
+                    teacherTableContainer.innerHTML = '<div class="empty-msg">⏳ Загрузка с сервера...</div>';
+                    var resp = await fetch(APPS_SCRIPT_URL);
+                    var rows = await resp.json();
+                    results = rows.slice(1).map(function(r) {
+                        return {
+                            name: r[0],
+                            class: r[1],
+                            score: r[2],
+                            total: r[3],
+                            percent: r[4],
+                            date: r[5]
+                        };
+                    });
+                } catch (e) {
+                    console.log('Сервер недоступен:', e);
+                    results = [];
+                }
+            }
+
+            if (results.length === 0) {
+                try {
+                    results = JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]').map(function(r) {
+                        return {
+                            name: r.name,
+                            class: r.class,
+                            score: r.score,
+                            total: r.total,
+                            percent: Math.round((r.score / r.total) * 100) + '%',
+                            date: r.date
+                        };
+                    });
+                } catch (e) {}
+            }
+
+            teacherCount.textContent = 'Барыта: ' + results.length;
+
+            if (results.length === 0) {
+                teacherTableContainer.innerHTML = '<div class="empty-msg">Өссө туох да түмүк суох.</div>';
+                return;
+            }
+
+            var html = '<table class="teacher-table"><thead><tr><th>#</th><th>Аат</th><th>Кылаас</th><th>Балл</th><th>%</th><th>Кэм</th></tr></thead><tbody>';
+            results.forEach(function(r, i) {
+                html += '<tr><td>' + (i + 1) + '</td><td>' + r.name + '</td><td>' + r.class + '</td><td>' + r.score + ' / ' + r.total + '</td><td><strong>' + r.percent + '</strong></td><td>' + r.date + '</td></tr>';
             });
-        } catch (e) {
-            console.log('Сервер недоступен, читаем локально:', e);
-            results = [];
+            html += '</tbody></table>';
+            teacherTableContainer.innerHTML = html;
         }
-    }
 
-    // Если с сервера ничего — берём локальные
-    if (results.length === 0) {
-        results = JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]').map(function(r) {
-            return {
-                name: r.name,
-                class: r.class,
-                score: r.score,
-                total: r.total,
-                percent: Math.round((r.score / r.total) * 100) + '%',
-                date: r.date
-            };
-        });
-    }
-
-    teacherCount.textContent = `Барыта: ${results.length}`;
-
-    if (results.length === 0) {
-        teacherTableContainer.innerHTML = '<div class="empty-msg">Өссө туох да түмүк суох.</div>';
-        return;
-    }
-
-    let html = '<table class="teacher-table"><thead><tr><th>#</th><th>Аат</th><th>Кылаас</th><th>Балл</th><th>%</th><th>Кэм</th></tr></thead><tbody>';
-    results.forEach(function(r, i) {
-        html += '<tr><td>' + (i + 1) + '</td><td>' + r.name + '</td><td>' + r.class + '</td><td>' + r.score + ' / ' + r.total + '</td><td><strong>' + r.percent + '</strong></td><td>' + r.date + '</td></tr>';
-    });
-    html += '</tbody></table>';
-    teacherTableContainer.innerHTML = html;
-}
-        // Экспорт в CSV
-        exportCsvBtn.addEventListener('click', () => {
-            const results = JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]');
+        exportCsvBtn.addEventListener('click', function() {
+            var results;
+            try {
+                results = JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]');
+            } catch (e) { results = []; }
             if (results.length === 0) { alert('Түмүк суох!'); return; }
-            let csv = '№,Аат,Кылаас,Балл,Уопсай,Процент,Кэм\n';
-            results.forEach((r, i) => {
-                const percent = Math.round((r.score / r.total) * 100);
-                csv += `${i + 1},"${r.name}","${r.class}",${r.score},${r.total},${percent}%,"${r.date}"\n`;
+            var csv = '№,Аат,Кылаас,Балл,Уопсай,Процент,Кэм\n';
+            results.forEach(function(r, i) {
+                var percent = Math.round((r.score / r.total) * 100);
+                csv += (i + 1) + ',"' + r.name + '","' + r.class + '",' + r.score + ',' + r.total + ',' + percent + '%,"' + r.date + '"\n';
             });
-            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
+            var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            var link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
             link.download = 'tyl-sitime-results.csv';
             link.click();
         });
 
-        // Очистка результатов
-        clearResultsBtn.addEventListener('click', () => {
-            if (!confirm('⚠️ Бары түмүктэри сотуоххун баҕараҕын дуо? Бу дьайыыны төннөрөр кыах суох.')) return;
+        clearResultsBtn.addEventListener('click', function() {
+            if (!confirm('⚠️ Бары түмүктэри сотуоххун баҕараҕын дуо?')) return;
             localStorage.removeItem(RESULTS_KEY);
-            // Удаляем все пометки «сдал»
-            Object.keys(localStorage).forEach(key => {
-                if (key.startsWith(DONE_PREFIX)) localStorage.removeItem(key);
+            Object.keys(localStorage).forEach(function(key) {
+                if (key.indexOf(DONE_PREFIX) === 0) localStorage.removeItem(key);
             });
             renderTeacherTable();
         });
 
-        checkInputs();
-    </script>syncPending();
+    })();
+    </script>
 </body>
 </html>
