@@ -1,544 +1,1905 @@
 <!DOCTYPE html>
-<html lang="sah">
+<html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Тыл ситимэ — Бэрэбиэркэлиир үлэ</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body {
-            min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
-            padding: 60px 16px; background: linear-gradient(135deg, #0077b6 0%, #00b4d8 25%, #90e0ef 50%, #ffd60a 75%, #ff8500 100%);
-            background-size: 400% 400%; animation: bgMove 18s ease infinite; position: relative; overflow-x: hidden;
-        }
-        @keyframes bgMove { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
-        .ornament-top, .ornament-bottom {
-            position: fixed; left: 0; right: 0; height: 32px; z-index: 5; background-color: #c1121f;
-            background-image: repeating-linear-gradient(90deg, transparent 0 18px, #ffd60a 18px 22px, transparent 22px 40px),
-                              repeating-linear-gradient(90deg, #ffd60a 0 6px, transparent 6px 12px);
-            background-size: 40px 100%, 12px 100%; background-position: 0 0, 20px 0;
-        }
-        .ornament-top { top: 0; border-bottom: 4px solid #ffd60a; }
-        .ornament-bottom { bottom: 0; border-top: 4px solid #ffd60a; }
-        .test-container {
-            width: 100%; max-width: 780px; background: rgba(255,255,255,0.96);
-            border-radius: 24px; padding: 30px 28px; box-shadow: 0 25px 60px rgba(0,0,0,0.35), 0 0 0 6px rgba(255,214,10,0.35);
-            position: relative; z-index: 2; margin-top: 20px; margin-bottom: 20px; border: 3px solid #ffd60a;
-        }
-        .start-screen { display: flex; flex-direction: column; gap: 18px; }
-        .start-title { font-size: 26px; font-weight: 900; text-align: center; color: #c1121f; }
-        .start-subtitle { text-align: center; font-size: 14px; color: #4a5b69; font-weight: 500; }
-        .input-group { display: flex; flex-direction: column; gap: 6px; }
-        .input-group label { font-size: 13px; font-weight: 800; color: #0077b6; text-transform: uppercase; }
-        .input-group input { padding: 14px 16px; font-size: 16px; border-radius: 12px; border: 3px solid #00b4d8; background: #f0fbff; }
-        .start-btn {
-            margin-top: 6px; padding: 16px; font-size: 17px; font-weight: 900; border: 3px solid #ffd60a;
-            border-radius: 14px; cursor: pointer; background: linear-gradient(135deg, #c1121f, #ff8500); color: #fff;
-        }
-        .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
-        .title-block h1 { font-size: 26px; font-weight: 900; color: #c1121f; }
-        #reset-btn { background: #c1121f; border: 3px solid #ffd60a; font-size: 20px; color: #ffd60a; cursor: pointer; width: 46px; height: 46px; border-radius: 50%; }
-        .timer-bar { display: flex; justify-content: space-between; align-items: center; background: #0077b6; border: 3px solid #ffd60a; border-radius: 14px; padding: 12px 18px; margin-bottom: 18px; color: #fff; }
-        #timer-display { font-size: 24px; font-weight: 900; }
-        .progress-bar { height: 10px; background: #e3e8ed; border-radius: 10px; overflow: hidden; margin-bottom: 20px; border: 2px solid #ffd60a; }
-        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff8500, #ffd60a, #00b4d8); transition: width 0.4s ease; }
-        .score-bar { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: 700; }
-        .question-card { background: #fff; border-radius: 18px; padding: 24px; border: 3px solid #00b4d8; margin-bottom: 18px; }
-        .question-number { font-size: 12px; color: #fff; background: #0077b6; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 12px; }
-        .question-text { font-size: 18px; font-weight: 800; margin-bottom: 18px; }
-        .option { background: #f7faf9; border: 2px solid #e3e8ed; border-radius: 12px; padding: 13px 16px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
-        .option-letter { width: 30px; height: 30px; border-radius: 8px; background: #0077b6; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; }
-        .option.correct { background: #d4f5d4 !important; border-color: #2d8a2d !important; }
-        .option.wrong { background: #ffdddd !important; border-color: #c1121f !important; }
-        .explanation { margin-top: 14px; padding: 14px 16px; background: #fff8e1; border-left: 5px solid #ffd60a; display: none; }
-        .explanation.show { display: block; }
-        .btn { width: 100%; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; border: 2px solid #ffd60a; background: linear-gradient(135deg, #c1121f, #ff8500); color: #fff; }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .result-card { text-align: center; display: none; }
-        .result-card.show { display: block; }
-        .result-name { font-size: 16px; font-weight: 800; margin: 10px 0; }
-        @media (max-width: 640px) { .test-container { padding: 20px 16px; } .title-block h1 { font-size: 19px; } }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Оптимизация обучения фонетике через развитие автономии личности</title>
+<style>
+:root{
+  --bg:#f6f4fd;
+  --grid:rgba(99,102,241,.055);
+  --card:#ffffff;
+  --ink:#1e1b3a;
+  --muted:#6a6591;
+  --line:#ddd7f2;
+  --accent:#5b4cdb;
+  --accent-soft:#ebe6ff;
+  --accent-ink:#3d2fb8;
+  --support:#e8507f;
+  --support-soft:#ffe4ed;
+  --ok:#16a34a;
+  --ok-soft:#dcfce7;
+  --err:#dc2626;
+  --err-soft:#fee2e2;
+  --radius:16px;
+  --pad:clamp(14px,2.4vw,30px);
+  --shadow:0 1px 2px rgba(30,27,58,.05),0 8px 24px rgba(91,76,219,.08);
+  --shadow-hover:0 4px 10px rgba(30,27,58,.08),0 14px 34px rgba(91,76,219,.14);
+}
 
-        #teacher-btn {
-            position: fixed; bottom: 20px; right: 20px; width: 48px; height: 48px;
-            border-radius: 50%; background: #0077b6; color: #fff; border: 3px solid #ffd60a;
-            font-size: 22px; cursor: pointer; z-index: 50; display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.3); transition: transform 0.2s;
-        }
-        #teacher-btn:hover { transform: scale(1.1); }
+*{box-sizing:border-box;}
 
-        .teacher-modal {
-            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-            z-index: 200; justify-content: center; align-items: center; padding: 20px;
-        }
-        .teacher-modal.show { display: flex; }
-        .teacher-panel {
-            background: #fff; border-radius: 22px; padding: 28px; max-width: 900px; width: 100%;
-            max-height: 90vh; overflow-y: auto; border: 4px solid #ffd60a;
-        }
-        .teacher-panel h2 { color: #c1121f; margin-bottom: 16px; text-align: center; }
-        .teacher-panel input[type="password"] {
-            width: 100%; padding: 12px; border: 3px solid #00b4d8; border-radius: 10px;
-            font-size: 16px; margin-bottom: 12px;
-        }
-        .teacher-panel .btn { margin-top: 8px; }
-        .teacher-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
-        .teacher-table th, .teacher-table td { padding: 10px; border: 1px solid #e3e8ed; text-align: left; }
-        .teacher-table th { background: #0077b6; color: #fff; }
-        .teacher-table tr:nth-child(even) { background: #f7faf9; }
-        .teacher-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
-        .teacher-actions .btn { flex: 1; min-width: 140px; }
-        .btn-danger { background: #c1121f; }
-        .btn-cancel { background: #6b7c8a; }
-        .empty-msg { text-align: center; color: #8a9aa8; padding: 30px; font-style: italic; }
+html,body{height:100%;}
 
-        /* Отладочный блок */
-        #debug {
-            display: none; position: fixed; bottom: 0; left: 0; right: 0;
-            background: #000; color: #0f0; font: 12px monospace; padding: 8px;
-            z-index: 9999; max-height: 140px; overflow-y: auto;
-        }
-    </style>
+body{
+  margin:0;
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:26px 26px;
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:clamp(15px,1.05vw,17px);
+  line-height:1.55;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ============ ДЕК ============ */
+.deck{position:fixed;inset:0;}
+
+.slide{
+  position:absolute;
+  inset:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .3s ease, transform .3s ease;
+  transform:translateY(10px);
+  -webkit-overflow-scrolling:touch;
+}
+
+.slide.active{
+  opacity:1;
+  visibility:visible;
+  transform:translateY(0);
+}
+
+.slide-inner{
+  max-width:1060px;
+  margin:0 auto;
+  padding:clamp(18px,3vw,42px) var(--pad) 100px;
+  position:relative;
+}
+
+/* «поле тетради» — розовая линия слева */
+.slide-inner::before{
+  content:"";
+  position:absolute;
+  left:calc(var(--pad) - 6px);
+  top:clamp(18px,3vw,42px);
+  bottom:100px;
+  width:3px;
+  background:linear-gradient(180deg,var(--support) 0%,var(--accent) 100%);
+  opacity:.28;
+  border-radius:2px;
+  pointer-events:none;
+}
+
+/* ============ ТИПОГРАФИКА ============ */
+h1,h2,h3{
+  font-family:Georgia,"Times New Roman",serif;
+  font-weight:700;
+  line-height:1.18;
+  margin:0 0 .5em;
+  letter-spacing:-.01em;
+}
+
+h1{font-size:clamp(1.55rem,3.9vw,2.7rem);}
+h2{font-size:clamp(1.25rem,2.7vw,1.95rem);}
+h3{font-size:clamp(1.02rem,1.6vw,1.2rem);}
+
+p{margin:0 0 .85em;}
+
+.eyebrow{
+  font-size:.78rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--accent);
+  font-weight:700;
+  margin:0 0 .7em;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+
+.eyebrow::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--support);
+  flex:0 0 auto;
+}
+
+mark{
+  background:var(--accent-soft);
+  color:var(--accent-ink);
+  padding:0 .22em;
+  border-radius:4px;
+  font-weight:600;
+}
+
+.note{
+  font-size:.82rem;
+  color:var(--muted);
+  font-style:italic;
+  margin:.6em 0 0;
+}
+
+kbd{
+  font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:.82em;
+  background:#fff;
+  border:1px solid var(--line);
+  border-bottom-width:2px;
+  border-radius:5px;
+  padding:.1em .4em;
+}
+
+/* ============ ТИТУЛЬНЫЙ ============ */
+.title-slide{padding-top:clamp(20px,5vh,70px);}
+
+.title-slide h1{
+  max-width:22ch;
+  color:var(--ink);
+}
+
+.subtitle{
+  font-size:clamp(1rem,1.6vw,1.18rem);
+  color:var(--muted);
+  max-width:56ch;
+  margin-bottom:1.6em;
+}
+
+.meta-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:12px;
+  margin:0 0 22px;
+}
+
+.meta-card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:14px 16px;
+  box-shadow:var(--shadow);
+  border-top:3px solid var(--accent);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+
+.meta-card:nth-child(2){border-top-color:var(--support);}
+.meta-card:nth-child(3){border-top-color:var(--accent);}
+
+.meta-card:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-hover);
+}
+
+.meta-k{
+  font-size:.74rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--muted);
+  font-weight:700;
+}
+
+.meta-v{font-size:.98rem;font-weight:600;}
+
+.hint-box{
+  background:var(--accent-soft);
+  border:1px solid #cfc4ff;
+  border-left:4px solid var(--accent);
+  border-radius:12px;
+  padding:14px 18px;
+  font-size:.92rem;
+  margin-bottom:20px;
+}
+
+.hint-box strong{color:var(--accent-ink);}
+
+.src{
+  font-size:.82rem;
+  color:var(--muted);
+  line-height:1.6;
+  border-top:1px dashed var(--line);
+  padding-top:14px;
+  margin:0;
+}
+
+/* ============ СПИСКИ ТЕЗИСОВ ============ */
+.points{
+  list-style:none;
+  padding:0;
+  margin:0 0 22px;
+  display:grid;
+  gap:12px;
+  counter-reset:pt;
+}
+
+.points li{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px 18px 14px 60px;
+  box-shadow:var(--shadow);
+  font-size:clamp(.93rem,1.3vw,1.03rem);
+  position:relative;
+  counter-increment:pt;
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+
+.points li:hover{
+  transform:translateY(-1px);
+  box-shadow:var(--shadow-hover);
+}
+
+.points li::before{
+  content:counter(pt);
+  position:absolute;
+  left:16px;
+  top:14px;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--support));
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:Georgia,serif;
+  font-weight:700;
+  font-size:.95rem;
+  box-shadow:0 3px 8px rgba(91,76,219,.25);
+}
+
+.points li b{color:var(--accent-ink);}
+
+/* ============ ИНТЕРАКТИВ-ОБЁРТКА ============ */
+.interactive{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px;
+  box-shadow:var(--shadow);
+  border-top:3px solid var(--support);
+  margin-top:6px;
+}
+
+.invite{
+  font-size:.88rem;
+  font-weight:700;
+  color:var(--support);
+  margin:0 0 14px;
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+}
+
+.invite::before{
+  content:"→";
+  flex:0 0 auto;
+}
+
+/* ============ КВИЗ ============ */
+.quiz-q{
+  font-weight:600;
+  margin:0 0 14px;
+  font-size:clamp(.95rem,1.35vw,1.06rem);
+}
+
+.quiz-opts{
+  display:grid;
+  gap:10px;
+  margin-bottom:6px;
+}
+
+.qopt{
+  font:inherit;
+  text-align:left;
+  background:#fdfcff;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:12px 16px;
+  cursor:pointer;
+  transition:border-color .18s, background .18s, transform .12s;
+  color:var(--ink);
+}
+
+.qopt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft);}
+.qopt:active:not(:disabled){transform:scale(.995);}
+
+.qopt.is-ok{
+  background:var(--ok-soft);
+  border-color:var(--ok);
+  color:#14532d;
+  font-weight:600;
+}
+
+.qopt.is-bad{
+  background:var(--err-soft);
+  border-color:var(--err);
+  color:#7f1d1d;
+}
+
+.qopt:disabled{cursor:default;opacity:.95;}
+
+.quiz-fb{
+  margin:12px 0 0;
+  padding:12px 16px;
+  border-radius:11px;
+  font-size:.92rem;
+  line-height:1.55;
+}
+
+.quiz-fb.good{background:var(--ok-soft);border-left:4px solid var(--ok);}
+.quiz-fb.bad{background:var(--err-soft);border-left:4px solid var(--err);}
+
+/* ============ СОРТИРОВКА ============ */
+.sort-list{display:grid;gap:12px;}
+
+.sort-item{
+  background:#fdfcff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px 16px;
+  transition:border-color .2s, background .2s;
+}
+
+.sort-item.done{border-color:var(--ok);background:var(--ok-soft);}
+
+.sort-text{
+  margin:0 0 10px;
+  font-size:.96rem;
+}
+
+.sort-btns{display:flex;flex-wrap:wrap;gap:8px;}
+
+.sbtn{
+  font:inherit;
+  font-size:.86rem;
+  padding:8px 14px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:#fff;
+  cursor:pointer;
+  transition:all .16s;
+  color:var(--ink);
+}
+
+.sbtn:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+.sbtn:disabled{cursor:default;opacity:.6;}
+
+.sbtn.ok{background:var(--ok);border-color:var(--ok);color:#fff;opacity:1;font-weight:600;}
+.sbtn.bad{background:var(--err);border-color:var(--err);color:#fff;}
+
+.sort-feedback{
+  margin:10px 0 0;
+  font-size:.86rem;
+  line-height:1.5;
+  padding:9px 12px;
+  border-radius:9px;
+}
+
+.sort-feedback.good{background:#fff;border-left:3px solid var(--ok);color:#14532d;}
+.sort-feedback.bad{background:#fff;border-left:3px solid var(--err);color:#7f1d1d;}
+
+/* ============ ТАБЫ ============ */
+.tabs{
+  display:flex;
+  gap:6px;
+  background:var(--accent-soft);
+  padding:5px;
+  border-radius:12px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+
+.tab{
+  flex:1 1 150px;
+  font:inherit;
+  font-size:.9rem;
+  font-weight:600;
+  padding:9px 12px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:var(--accent-ink);
+  cursor:pointer;
+  transition:all .18s;
+}
+
+.tab[aria-selected="true"]{
+  background:var(--accent);
+  color:#fff;
+  box-shadow:0 3px 10px rgba(91,76,219,.3);
+}
+
+.tabpanel{
+  background:#fdfcff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px 18px;
+  font-size:.95rem;
+}
+
+.tabpanel ul{margin:0;padding-left:1.15em;}
+.tabpanel li{margin-bottom:.5em;}
+.tabpanel li:last-child{margin-bottom:0;}
+
+/* ============ АККОРДЕОН ============ */
+.acc-list{display:grid;gap:10px;}
+
+.acc{
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
+  background:#fdfcff;
+}
+
+.acc-head{
+  width:100%;
+  font:inherit;
+  font-weight:600;
+  text-align:left;
+  padding:14px 46px 14px 16px;
+  background:#fdfcff;
+  border:0;
+  cursor:pointer;
+  position:relative;
+  transition:background .18s;
+  color:var(--ink);
+}
+
+.acc-head:hover{background:var(--accent-soft);}
+.acc-head[aria-expanded="true"]{background:var(--accent);color:#fff;}
+
+.acc-head::after{
+  content:"+";
+  position:absolute;
+  right:16px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:1.25rem;
+  color:var(--accent);
+  font-weight:400;
+  line-height:1;
+}
+
+.acc-head[aria-expanded="true"]::after{content:"−";color:#fff;}
+
+.acc-body{
+  padding:14px 16px 16px;
+  font-size:.93rem;
+  border-top:1px solid var(--line);
+  color:#3b3559;
+  background:#fff;
+}
+
+.acc-lvl{
+  display:inline-block;
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--support);
+  background:var(--support-soft);
+  padding:2px 10px;
+  border-radius:20px;
+  margin-bottom:8px;
+}
+
+/* ============ КОНСТРУКТОР ============ */
+.build-target{
+  min-height:76px;
+  border:2px dashed var(--line);
+  border-radius:12px;
+  padding:12px 14px;
+  font-size:clamp(.92rem,1.3vw,1.02rem);
+  line-height:1.6;
+  margin-bottom:14px;
+  background:#fdfcff;
+  transition:border-color .2s, background .2s;
+}
+
+.build-target.filled{
+  border-style:solid;
+  border-color:var(--accent);
+  background:var(--accent-soft);
+}
+
+.build-target .ph{color:#b3aecb;font-style:italic;}
+
+.build-target .w{
+  background:var(--accent);
+  color:#fff;
+  border-radius:6px;
+  padding:1px 7px;
+  margin-right:5px;
+  display:inline-block;
+  font-weight:600;
+  font-size:.94em;
+}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+
+.chip{
+  font:inherit;
+  font-size:.9rem;
+  padding:8px 14px;
+  border-radius:20px;
+  border:1px solid var(--line);
+  background:#fff;
+  cursor:pointer;
+  transition:all .16s;
+  color:var(--ink);
+}
+
+.chip:hover:not(.used){border-color:var(--accent);color:var(--accent);background:var(--accent-soft);transform:translateY(-1px);}
+.chip.used{opacity:.28;cursor:default;pointer-events:none;text-decoration:line-through;}
+.chip.bad{background:var(--err);border-color:var(--err);color:#fff;}
+
+.build-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:space-between;
+  font-size:.88rem;
+}
+
+.build-count{font-weight:700;color:var(--accent);}
+
+.btn-reset{
+  font:inherit;
+  font-size:.84rem;
+  padding:7px 14px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:#fff;
+  cursor:pointer;
+  color:var(--muted);
+  transition:all .16s;
+}
+
+.btn-reset:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}
+
+.build-msg{
+  margin:12px 0 0;
+  padding:10px 14px;
+  border-radius:10px;
+  font-size:.88rem;
+  background:var(--ok-soft);
+  border-left:4px solid var(--ok);
+  color:#14532d;
+}
+
+/* ============ ФЛИП-КАРТОЧКИ ============ */
+.flip-tools{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  margin-bottom:16px;
+}
+
+.flip-counter{
+  font-size:.88rem;
+  font-weight:700;
+  color:var(--accent);
+  margin-right:auto;
+}
+
+.flip-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:12px;
+}
+
+.flip{
+  font:inherit;
+  color:inherit;
+  text-align:left;
+  background:none;
+  border:0;
+  padding:0;
+  margin:0;
+  height:172px;
+  perspective:1000px;
+  cursor:pointer;
+  display:block;
+  width:100%;
+}
+
+.flip-inner{
+  display:block;
+  position:relative;
+  width:100%;
+  height:100%;
+  transform-style:preserve-3d;
+  transition:transform .45s cubic-bezier(.4,.1,.2,1);
+}
+
+.flip[aria-pressed="true"] .flip-inner{transform:rotateY(180deg);}
+
+.flip-face{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:6px;
+  padding:14px 16px;
+  border-radius:14px;
+  border:1px solid var(--line);
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  overflow:auto;
+  box-shadow:var(--shadow);
+}
+
+.flip-front{
+  background:#fff;
+  border-top:3px solid var(--accent);
+}
+
+.flip-back{
+  background:var(--accent-soft);
+  border-top:3px solid var(--support);
+  transform:rotateY(180deg);
+}
+
+.flip-term{
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:1.02rem;
+  font-weight:700;
+  line-height:1.25;
+  color:var(--ink);
+}
+
+.flip-tag{
+  font-size:.68rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--muted);
+  font-weight:700;
+}
+
+.flip-def{
+  font-size:.82rem;
+  line-height:1.45;
+  color:#2c2560;
+}
+
+/* ============ ВЫВОДЫ ============ */
+.check-list{
+  list-style:none;
+  padding:0;
+  margin:0 0 22px;
+  display:grid;
+  gap:11px;
+}
+
+.check-list li{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:13px 16px 13px 52px;
+  position:relative;
+  box-shadow:var(--shadow);
+  font-size:clamp(.92rem,1.25vw,1.02rem);
+  transition:transform .2s ease;
+}
+
+.check-list li:hover{transform:translateX(3px);}
+
+.check-list li::before{
+  content:"✓";
+  position:absolute;
+  left:16px;
+  top:50%;
+  transform:translateY(-50%);
+  width:24px;
+  height:24px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,var(--accent),var(--support));
+  color:#fff;
+  border-radius:50%;
+  font-size:.8rem;
+  font-weight:700;
+}
+
+/* ============ НАВИГАЦИЯ ============ */
+.nav{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:4px;
+  height:54px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  z-index:20;
+  pointer-events:none;
+}
+
+.nav-btn{
+  pointer-events:auto;
+  font:inherit;
+  font-size:1rem;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:2px solid var(--accent);
+  background:var(--card);
+  color:var(--accent);
+  cursor:pointer;
+  box-shadow:var(--shadow);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all .16s;
+  line-height:1;
+  font-weight:700;
+}
+
+.nav-btn:hover:not(:disabled){background:var(--accent);color:#fff;border-color:var(--accent);}
+.nav-btn:disabled{opacity:.3;cursor:default;border-color:var(--line);color:var(--muted);}
+
+.counter{
+  pointer-events:auto;
+  font-size:.86rem;
+  font-weight:700;
+  color:var(--accent-ink);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:7px 16px;
+  box-shadow:var(--shadow);
+  min-width:76px;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+
+.fs-btn{
+  pointer-events:auto;
+  font:inherit;
+  font-size:.78rem;
+  font-weight:700;
+  height:42px;
+  padding:0 14px;
+  border-radius:21px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--muted);
+  cursor:pointer;
+  box-shadow:var(--shadow);
+  transition:all .16s;
+}
+
+.fs-btn:hover{background:var(--support);color:#fff;border-color:var(--support);}
+
+.bar{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  height:4px;
+  background:var(--line);
+  z-index:21;
+}
+
+.bar-fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--accent),var(--support));
+  transition:width .3s ease;
+}
+
+/* ============ ФОКУС ============ */
+button:focus-visible,
+.flip:focus-visible{
+  outline:3px solid var(--support);
+  outline-offset:2px;
+}
+
+/* ============ АДАПТИВ ============ */
+@media (max-width:600px){
+  .slide-inner::before{display:none;}
+  .flip-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}
+  .flip{height:186px;}
+  .nav{gap:8px;height:50px;}
+  .nav-btn{width:38px;height:38px;}
+  .fs-btn{padding:0 10px;font-size:.72rem;}
+  .counter{padding:6px 12px;min-width:64px;font-size:.8rem;}
+  .slide-inner{padding-bottom:90px;}
+  .points li{padding-left:52px;}
+  .points li::before{left:12px;top:12px;width:26px;height:26px;font-size:.85rem;}
+}
+
+@media (max-width:380px){
+  .flip-grid{grid-template-columns:1fr;}
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
+</style>
 </head>
 <body>
-    <div class="ornament-top"></div>
-    <div class="ornament-bottom"></div>
 
-    <button id="teacher-btn" title="Учуутал панела">🔑</button>
+<div class="deck" id="deck">
 
-    <div class="teacher-modal" id="teacher-modal">
-        <div class="teacher-panel">
-            <h2>🔑 Учуутал панела</h2>
-            <div id="teacher-auth">
-                <p style="text-align:center;color:#4a5b69;margin-bottom:12px;">Пароль киллэр:</p>
-                <input type="password" id="teacher-password" placeholder="Пароль">
-                <button class="btn" id="teacher-login">Киллэр</button>
-                <button class="btn btn-cancel" id="teacher-close">Салҕаа</button>
-            </div>
-            <div id="teacher-results" style="display:none;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px;">
-                    <h3 style="color:#0077b6;">Үлэ түмүктэрэ</h3>
-                    <span id="teacher-count" style="font-weight:700;color:#4a5b69;"></span>
-                </div>
-                <div id="teacher-table-container"></div>
-                <div class="teacher-actions">
-                    <button class="btn" id="export-csv">📥 CSV-га таһаар</button>
-                    <button class="btn btn-danger" id="clear-results">🗑 Барытын сот</button>
-                    <button class="btn btn-cancel" id="teacher-logout">🚪 Тахсар</button>
-                </div>
-            </div>
+  <!-- ================= 1. ТИТУЛЬНЫЙ ================= -->
+  <section class="slide active" aria-label="Титульный слайд">
+    <div class="slide-inner title-slide">
+      <p class="eyebrow">Методика преподавания иностранных языков · Вуз, 4 курс</p>
+      <h1>Оптимизация процесса обучения фонетике с помощью развития автономии личности</h1>
+      <p class="subtitle">Интерактивная презентация по материалам отечественных методических публикаций о фонетике, качестве обучения и самостоятельности ученика</p>
+
+      <div class="meta-grid">
+        <div class="meta-card">
+          <span class="meta-k">Аудитория</span>
+          <span class="meta-v">Вуз, 4 курс</span>
         </div>
+        <div class="meta-card">
+          <span class="meta-k">Объём</span>
+          <span class="meta-v">10 слайдов</span>
+        </div>
+        <div class="meta-card">
+          <span class="meta-k">Формат</span>
+          <span class="meta-v">Один HTML-файл, офлайн</span>
+        </div>
+      </div>
+
+      <div class="hint-box">
+        <strong>Как управлять:</strong> <kbd>←</kbd> <kbd>→</kbd> или <kbd>пробел</kbd> — переключение слайдов ·
+        <kbd>Home</kbd> / <kbd>End</kbd> — первый и последний слайд ·
+        <kbd>F</kbd> или <kbd>А</kbd> — полный экран ·
+        на тач-экранах — свайпы влево и вправо.
+      </div>
+
+      <p class="src">
+        <b>Источники:</b> Литонина Н.В. Оптимизация процесса обучения фонетике с помощью развития автономии личности // Иностранные языки в школе, 2016, №4, с. 46–51 ·
+        Мильруд Р.П. Проблема качества обучения иностранным языкам ·
+        Самолина А.В. Взаимовлияние русской и английской интонации в речи московских школьников основной ступени // ИЯШ, 2018, №12, с. 39–44 ·
+        Веренинова Ж.Б. Фонетические и фонологические ошибки в английском произношении учащихся школ // ИЯШ, 2018, №3, с. 2–6 ·
+        Хотомлянская М.Л. Технология фонетического моделирования на уроках английского языка с детьми дошкольного и младшего школьного возраста // ИЯШ, 2016, №7, с. 16–20 ·
+        Куляпина С.В. Рифмовки как средство формирования фонетических навыков на уроках английского языка в начальной школе.
+      </p>
     </div>
+  </section>
 
-    <div class="test-container">
-        <div id="start-screen" class="start-screen">
-            <div class="start-title">Тыл ситимэ — Бэрэбиэркэлиир үлэ</div>
-            <div class="start-subtitle">Үлэҕин саҕалыаҥ иннинэ ааккын уонна кылааскын суруй</div>
-            <div class="input-group">
-                <label>Аатыҥ уонна араспаанньаҥ</label>
-                <input type="text" id="student-name" placeholder="Иванов Миша">
-            </div>
-            <div class="input-group">
-                <label>Кылааһыҥ</label>
-                <input type="text" id="student-class" placeholder="8 «А»">
-            </div>
-            <button class="start-btn" id="start-btn">Үлэни саҕалаа →</button>
-        </div>
+  <!-- ================= 2. КАЧЕСТВО ОБУЧЕНИЯ ================= -->
+  <section class="slide" aria-label="Проблема качества обучения иностранным языкам">
+    <div class="slide-inner">
+      <p class="eyebrow">Блок 1 · Р.П. Мильруд</p>
+      <h2>Проблема качества обучения иностранным языкам</h2>
 
-        <div id="test-screen" style="display:none;">
-            <div class="header">
-                <div class="title-block">
-                    <h1>Тыл ситимэ — Бэрэбиэркэлиир үлэ</h1>
-                    <p>Уопсай бириэмэ — 15 мүнүүтэ.</p>
-                </div>
-                <button id="reset-btn" title="Саҥаттаан саҕалаа">↻</button>
-            </div>
-            <div class="timer-bar">
-                <div>⏱ Хаалбыт бириэмэ</div>
-                <div id="timer-display">15:00</div>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-            <div class="score-bar">
-                <div>Ыйытыы <span id="current-q">1</span> / <span id="total-q">20</span></div>
-                <div>Балл: <span id="score">0</span></div>
-            </div>
-            <div id="quiz-block">
-                <div class="question-card">
-                    <div class="question-number" id="q-number">Кыым 1</div>
-                    <div class="question-text" id="q-text">—</div>
-                    <div id="options-container"></div>
-                    <div class="explanation" id="explanation"></div>
-                </div>
-                <button class="btn" id="next-btn" disabled>Аныгыскы кыым →</button>
-            </div>
-            <div class="result-card" id="result-card">
-                <div style="font-size:70px;">🎉</div>
-                <h2 style="color:#c1121f;" id="result-title">Үлэҥ түмүктэннэ!</h2>
-                <div class="result-name" id="result-name">—</div>
-                <div>Эн түмүгүҥ: <strong id="final-score">0</strong> / 20</div>
-                <div id="result-message" style="margin:20px 0;"></div>
-                <div style="padding:14px;background:#fff8e1;border-left:5px solid #ffd60a;border-radius:8px;text-align:left;margin-bottom:16px;">
-                    ✅ <strong>Үлэҕин туттарбыккын!</strong> Эн түмүгүҥ учууталга барда. Саҥаттаан оҥорор кыаҕыҥ суох.
-                </div>
-            </div>
+      <ul class="points">
+        <li><b>Качество</b> — это не только итоговая отметка, а <mark>соответствие результата поставленным целям, условиям обучения и потребностям ученика</mark>.</li>
+        <li>Оценивать качество следует по <b>приращению умений</b>, а не по объёму пройденного материала и числу выполненных упражнений.</li>
+        <li>Ключевой ресурс повышения качества — <mark>осознанная активность и самостоятельность</mark> самого учащегося, его ответственность за результат.</li>
+      </ul>
+
+      <div class="interactive">
+        <p class="invite">Выбери один вариант — увидишь пояснение.</p>
+        <div class="quiz" id="quiz1">
+          <p class="quiz-q">Что в большей степени отличает качественное обучение иностранному языку?</p>
+          <div class="quiz-opts">
+            <button type="button" class="qopt" data-ok="0">Максимальное количество выполненных упражнений</button>
+            <button type="button" class="qopt" data-ok="1">Осознанная самостоятельная работа ученика над собственным произношением</button>
+            <button type="button" class="qopt" data-ok="0">Использование самого современного учебника</button>
+          </div>
+          <p class="quiz-fb" hidden></p>
+          <p class="note">Формулировки вариантов — учебный пример, иллюстрирующий логику статьи.</p>
         </div>
+      </div>
     </div>
+  </section>
 
-    <div id="debug"></div>
+  <!-- ================= 3. АВТОНОМИЯ ================= -->
+  <section class="slide" aria-label="Автономия личности">
+    <div class="slide-inner">
+      <p class="eyebrow">Блок 2 · Н.В. Литонина</p>
+      <h2>Автономия личности: что это на самом деле</h2>
 
-    <script>
-    (function() {
-        'use strict';
+      <ul class="points">
+        <li>Автономия — это <mark>не «предоставленность самому себе»</mark> и не отказ преподавателя от руководства.</li>
+        <li>Это способность учащегося <b>самостоятельно управлять своей учебной деятельностью</b>: ставить цель, выбирать стратегию, проверять и корректировать результат.</li>
+        <li>Автономия <b>развивается постепенно</b>: от внешнего управления — к самоуправлению и самооценке.</li>
+      </ul>
 
-        // Отладка: показываем ошибки на экране
-        window.addEventListener('error', function(e) {
-            var d = document.getElementById('debug');
-            if (!d) return;
-            d.style.display = 'block';
-            d.textContent += '❌ ' + e.message + ' (строка ' + e.lineno + ')\n';
-        });
+      <div class="interactive">
+        <p class="invite">Нажми на карточку — увидишь, что даёт этот компонент автономии.</p>
+        <div class="acc-list">
 
-        const QUESTIONS = [
-            { q: "«Тыл ситимэ» диэн тугуй?", options: ["Тыл дорҕоонун","Тус-Туспа өйдөбүлү бэлиэтиир икки бэйэмньи тыл холбоһуута","Сурук бэлиэтэ","Этиигэ киирэр тыллар бары"], correct: 1, explanation: "Тус-Туспа өйдөбүлү бэлиэтиир икки бэйэмньи тыл холбоһуута - тыл ситимэ буолар" },
-            { q: "Тыл ситимэ хас араастааҕый?", options: ["Биир","Үс","Түөрт","Икки"], correct: 3, explanation: "Тыл ситимэ икки араастаах." },
-            { q: "Тэҥҥэ холбонор ситим тугунан бэриллиэн сөбүй?", options: ["«Уонна» ситим тылынан","интонациянан(соппутуой), -лыын, лаах сыһыарыынан","«Буолан» диэн тыланан","Үөһэ этиллибит барыта киирэр "], correct: 3, explanation: "Тэҥҥэ холбонор ситимҥэ этиллибит хоруй барыта киирэр." },
-            { q: "«Баһылыыр ситим хас араастааҕый?", options: ["Түөрт","Биэс","Икки","Үс"], correct: 0, explanation: "Баһылыыр ситим түөрт араастаах" },
-            { q: "Баһылыыр ситимҥэ ханнык араастар баалларый?", options: ["«Уонна» ситим тыл, «Буолан» диэн тыл","Салайыы, тардыы","Салайыы, тардыы, сөпсөһүү, холбуу","Салайыы, тардыы, сөпсөһүү, сыстыы"], correct: 3, explanation: "Баһылыыр ситим араастара: Салайыы, тардыы, сыстыы, сөпсөһүү" },
-            { q: "Ханнык ситимҥэ тыл уларыйбакка кэлэн сыстан биэрэрий?", options: ["Сөпсөһүү","Салайыы","Сыстыы","Тардыы"], correct: 2, explanation: "Сыстыы ситимҥэ тыл уларыйбакка эрэ кэлэн сыстан биэрэр." },
-            { q: "«Күөх халлаан» ханнык ситим буоларый?", options: ["Салайыы","Тардыы","Сыстыы","Сөпсөһүү"], correct: 2, explanation: "Сыстыы ситимэ буолар." },
-            { q: "«Күн таҕыста» ханнык ситим буоларый?", options: ["Тардыы","Сөпсөһүү","Салайыы","Сыстыы"], correct: 1, explanation: "Сөпсөһүү буолар." },
-            { q: "«Эдьиийбинээн бардым» ханнык ситимий?.", options: ["Салайыы","Сөпсөһүү","Тардыы","Сыстыы"], correct: 0, explanation: "Салайыы ситимэ." },
-            { q: "Ханнык ситим түһүк ыйытыытыгар эппиэттиирий?", options: ["Сөпсөһүү","Сыстыы","Тардыы","Салайыы"], correct: 3, explanation: "Сөпсөһүү ситимэ." },
-            { q: "«Мин мээчигим» ханнык ситимий?", options: ["Сөпсөһүү","Салайыы","Тардыы","Сыстыы"], correct: 2, explanation: "Тардыы ситим." },
-            { q: "«Мин ааҕабын» ханнык ситимий?", options: ["сөпсөһүү","тардыы","салайыы","сыстыы"], correct: 0, explanation: "Салайыы ситим." },
-            { q: "«эбэм, эһэм буоланнар оттуу бардылар» - бу этиигэ ханнык ситим баарый?", options: ["Сөпсөһүү","Салайыы","Тэҥҥэ холбоммут","Сыстыы"], correct: 2, explanation: "«Тэҥҥэ холбоммут ситим», тоҕо диэтэр «буоланнар» диэн тылынан бэриллибит." },
-            { q: "Баһылатар тыл сыһыарыыны ылынар түгэнигэр ханнык ситим буоларый?", options: ["Тардыы","Сөпсөһүү","Сыстыы","Салайыы"], correct: 0, explanation: "Баһылатар тыл тардыы сыһыарыытын ылынар." },
-            { q: "«Ырыаны иһит» ханнык ситимий?", options: ["сөпсөһүү","тардыы","салайыы","сыстыы"], correct: 2, explanation: "Салайыы ситим буолар." },
-            { q: "«Эн мичээриҥ» ханнык ситимий?", options: ["Сөпсөһүү","Сыстыы","Тардыы","Салайыы"], correct: 2, explanation: "Тардыы ситимэ." },
-            { q: "«Туһаан кэпсиирэни кытта ахсааҥҥа уонна сирэйгэ сөп түбэһэрэ ханнык ситим буоларый?", options: ["Сөпсөһүү","Сыстыы","Тардыы","Салайыы"], correct: 0, explanation: "сөпсөһүү." },
-            { q: "«Дьиэ аана» ханнык ситимий?", options: ["тардыы","сыстыы","салайыы","сөпсөһүү"], correct: 0, explanation: "Тардыы." },
-            { q: "«оҕолор оонньууллар» ханнык ситимий?", options: ["сыстыы","тардыы","сөпсөһүү","салайыы"], correct: 2, explanation: "Сөпсөһүү." },
-            { q: "«эйигинниин барыам» ханнык ситимий?", options: ["сөпсөһүү","салайыы","тардыы","сыстыы"], correct: 1, explanation: "салайыы ситим." }
-        ];
+          <div class="acc">
+            <button type="button" class="acc-head" aria-expanded="false" aria-controls="acc1">Целеполагание</button>
+            <div class="acc-body" id="acc1" hidden>
+              <span class="acc-lvl">Компонент 1</span>
+              Ученик сам формулирует, какой именно звук или интонационную модель он отрабатывает на этом занятии. Цель становится его собственной, а не навязанной извне.
+            </div>
+          </div>
 
-        const TEACHER_PASSWORD = 'saha2024';
-        const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzYwj7E34hd_DyUc6xvl5uHJCQO5E0l5pb-KG6k0aKR9sjzV-Lk70i_BWTYx9qYSrqr/exec';
-        const RESULTS_KEY = 'tylSitimeResults';
-        const DONE_PREFIX = 'tylSitimeDone_';
-        const PENDING_KEY = 'tylSitimePending';
+          <div class="acc">
+            <button type="button" class="acc-head" aria-expanded="false" aria-controls="acc2">Выбор стратегии</button>
+            <div class="acc-body" id="acc2" hidden>
+              <span class="acc-lvl">Компонент 2</span>
+              Учащийся выбирает приём работы: прослушать образец, повторить за диктором, записать себя, сравнить с эталоном, отработать в рифмовке.
+            </div>
+          </div>
 
-        const startScreen = document.getElementById('start-screen');
-        const testScreen = document.getElementById('test-screen');
-        const nameInput = document.getElementById('student-name');
-        const classInput = document.getElementById('student-class');
-        const startBtn = document.getElementById('start-btn');
-        const nextBtn = document.getElementById('next-btn');
-        const optionsContainer = document.getElementById('options-container');
-        const explanationEl = document.getElementById('explanation');
-        const qNumberEl = document.getElementById('q-number');
-        const qTextEl = document.getElementById('q-text');
-        const currentQEl = document.getElementById('current-q');
-        const totalQEl = document.getElementById('total-q');
-        const scoreEl = document.getElementById('score');
-        const progressFill = document.getElementById('progress-fill');
-        const resultCard = document.getElementById('result-card');
-        const quizBlock = document.getElementById('quiz-block');
-        const resetBtn = document.getElementById('reset-btn');
-        const timerDisplay = document.getElementById('timer-display');
+          <div class="acc">
+            <button type="button" class="acc-head" aria-expanded="false" aria-controls="acc3">Самоконтроль и самокоррекция</button>
+            <div class="acc-body" id="acc3" hidden>
+              <span class="acc-lvl">Компонент 3</span>
+              Ученик сам замечает расхождение своего произношения с эталоном и исправляет его, не дожидаясь замечания преподавателя.
+            </div>
+          </div>
 
-        let currentIndex = 0, score = 0, answered = false, timeLeft = 15 * 60, timerInterval = null;
-        let studentName = '', studentClass = '';
-        let testFinished = false;
+          <div class="acc">
+            <button type="button" class="acc-head" aria-expanded="false" aria-controls="acc4">Рефлексия</button>
+            <div class="acc-body" id="acc4" hidden>
+              <span class="acc-lvl">Компонент 4</span>
+              Осмысление того, что получилось и почему: какие приёмы сработали, что стоит повторить, что изменить в следующий раз.
+            </div>
+          </div>
 
-        // Старт: проверка при клике, а не через disabled
-        startBtn.addEventListener('click', function() {
-            studentName = nameInput.value.trim();
-            studentClass = classInput.value.trim();
+        </div>
+        <p class="note">Компоненты выделены по логике статьи; развёрнутые формулировки — учебная интерпретация.</p>
+      </div>
+    </div>
+  </section>
 
-            if (!studentName || !studentClass) {
-                alert('Ааккын уонна кылааскын толору суруй!');
-                return;
-            }
+  <!-- ================= 4. ОПТИМИЗАЦИЯ ================= -->
+  <section class="slide" aria-label="Оптимизация обучения фонетике">
+    <div class="slide-inner">
+      <p class="eyebrow">Блок 3 · Н.В. Литонина</p>
+      <h2>Что значит «оптимизировать» обучение фонетике</h2>
 
-            var key = DONE_PREFIX + studentName.toLowerCase() + '_' + studentClass.toLowerCase();
-            if (localStorage.getItem(key)) {
-                alert('⚠️ ' + studentName + ' (' + studentClass + ') бу үлэни туттарбыт. Саҥаттаан оҥорор кыах суох.');
-                return;
-            }
+      <ul class="points">
+        <li>Оптимизация — это <mark>не ускорение и не увеличение объёма материала</mark>, а выбор наилучшего варианта работы при данных условиях.</li>
+        <li>Через автономию ученик сам проходит цикл: <b>цель → действие → самопроверка → коррекция</b>.</li>
+        <li>Результат — фонетический навык, который <mark>ученик способен поддерживать и совершенствовать сам</mark>.</li>
+      </ul>
 
-            startScreen.style.display = 'none';
-            testScreen.style.display = 'block';
-            totalQEl.textContent = QUESTIONS.length;
-            startTimer();
-            renderQuestion();
-        });
+      <div class="interactive">
+        <p class="invite">Собери определение из фрагментов — нажимай на чипы по порядку.</p>
 
-        function startTimer() {
-            timerInterval = setInterval(function() {
-                timeLeft--;
-                var m = Math.floor(timeLeft / 60), s = timeLeft % 60;
-                timerDisplay.textContent = (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
-                if (timeLeft <= 0) { clearInterval(timerInterval); finishTest(); }
-            }, 1000);
+        <div class="build-target" id="buildTarget"><span class="ph">Здесь появится собранное определение…</span></div>
+
+        <div class="chips" id="buildChips"></div>
+
+        <div class="build-meta">
+          <span class="build-count" id="buildCount">Собрано: 0 / 6</span>
+          <button type="button" class="btn-reset" id="buildReset">Сбросить</button>
+        </div>
+
+        <p class="build-msg" id="buildMsg" hidden></p>
+        <p class="note">Определение сформулировано по смыслу статьи как учебный пример.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 5. ОШИБКИ ================= -->
+  <section class="slide" aria-label="Фонетические и фонологические ошибки">
+    <div class="slide-inner">
+      <p class="eyebrow">Блок 4 · Ж.Б. Веренинова</p>
+      <h2>Фонетические и фонологические ошибки: в чём разница</h2>
+
+      <ul class="points">
+        <li><b>Фонетическая ошибка</b> — искажение звучания (артикуляции, акцента), при котором <mark>смысл высказывания в целом сохраняется</mark>.</li>
+        <li><b>Фонологическая ошибка</b> — смешение или замена фонемы, из-за которой <mark>искажается смысл</mark> и происходит коммуникативный сбой.</li>
+        <li>Различать их важно: фонологические ошибки требуют <b>немедленной коррекции</b>, фонетические — постепенной шлифовки.</li>
+      </ul>
+
+      <div class="interactive">
+        <p class="invite">Определи тип ошибки в каждом примере.</p>
+        <div class="sort-list">
+
+          <div class="sort-item" data-answer="phonological"
+               data-why="Замена фонемы меняет значение слова — это коммуникативный сбой."
+               data-hint="Не совсем. Сравни: изменилось ли значение слова при такой замене?">
+            <p class="sort-text">Ученик произносит <b>«pig»</b> вместо <b>«big»</b>.</p>
+            <div class="sort-btns">
+              <button type="button" class="sbtn" data-cat="phonetic">Фонетическая</button>
+              <button type="button" class="sbtn" data-cat="phonological">Фонологическая</button>
+            </div>
+            <p class="sort-feedback" hidden></p>
+          </div>
+
+          <div class="sort-item" data-answer="phonetic"
+               data-why="Звук звучит непривычно, но слово остаётся узнаваемым — страдает качество, а не смысл."
+               data-hint="Не совсем. Проверь: понятно ли, о каком слове речь?">
+            <p class="sort-text">Слишком «твёрдое» [l] в слове <b>«look»</b>.</p>
+            <div class="sort-btns">
+              <button type="button" class="sbtn" data-cat="phonetic">Фонетическая</button>
+              <button type="button" class="sbtn" data-cat="phonological">Фонологическая</button>
+            </div>
+            <p class="sort-feedback" hidden></p>
+          </div>
+
+          <div class="sort-item" data-answer="phonological"
+               data-why="Долгота гласного различает слова в английском — смысл меняется полностью."
+               data-hint="Не совсем. В английском долгота гласного — смыслоразличительный признак.">
+            <p class="sort-text">Ученик произносит <b>«ship»</b> как <b>«sheep»</b>.</p>
+            <div class="sort-btns">
+              <button type="button" class="sbtn" data-cat="phonetic">Фонетическая</button>
+              <button type="button" class="sbtn" data-cat="phonological">Фонологическая</button>
+            </div>
+            <p class="sort-feedback" hidden></p>
+          </div>
+
+          <div class="sort-item" data-answer="phonetic"
+               data-why="Артикуляция приближена к русской, но слово опознаётся — это акцент, а не сбой."
+               data-hint="Не совсем. Слово остаётся понятным, меняется только качество звучания.">
+            <p class="sort-text">Русскоязычное [т] вместо английского [t] в слове <b>«ten»</b>.</p>
+            <div class="sort-btns">
+              <button type="button" class="sbtn" data-cat="phonetic">Фонетическая</button>
+              <button type="button" class="sbtn" data-cat="phonological">Фонологическая</button>
+            </div>
+            <p class="sort-feedback" hidden></p>
+          </div>
+
+        </div>
+        <p class="note">Все четыре примера — учебные, составлены по типологии ошибок из статьи.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6. ИНТОНАЦИЯ ================= -->
+  <section class="slide" aria-label="Взаимовлияние русской и английской интонации">
+    <div class="slide-inner">
+      <p class="eyebrow">Блок 5 · А.В. Самолина</p>
+      <h2>Взаимовлияние русской и английской интонации</h2>
+
+      <ul class="points">
+        <li>В речи школьников русские интонационные модели <mark>переносятся на английскую речь</mark> — это интонационная интерференция.</li>
+        <li>Наиболее заметно это в оформлении <b>вопроса</b>, незавершённости высказывания и логического выделения.</li>
+        <li>Следствие — <mark>интонационный «акцент»</mark>, который влияет на восприятие речи собеседником.</li>
+      </ul>
+
+      <div class="interactive">
+        <p class="invite">Переключи вкладку, чтобы сравнить модели.</p>
+
+        <div class="tabs" role="tablist" aria-label="Сравнение интонационных моделей">
+          <button type="button" class="tab" role="tab" id="tab-ru" aria-selected="true" aria-controls="panel-ru">Русская модель</button>
+          <button type="button" class="tab" role="tab" id="tab-en" aria-selected="false" aria-controls="panel-en">Английская модель</button>
+        </div>
+
+        <div class="tabpanel" role="tabpanel" id="panel-ru" aria-labelledby="tab-ru">
+          <ul>
+            <li>Общий вопрос часто оформляется <b>нисходящим</b> тоном.</li>
+            <li>Интонационный центр выделен <b>слабее</b>, перепады высоты тона меньше.</li>
+            <li>Ритм более ровный, паузы короче.</li>
+          </ul>
+        </div>
+
+        <div class="tabpanel" role="tabpanel" id="panel-en" aria-labelledby="tab-en" hidden>
+          <ul>
+            <li>Общий вопрос оформляется <b>восходящим</b> тоном.</li>
+            <li>Интонационный центр <b>выражен отчётливее</b>, перепады высоты тона заметнее.</li>
+            <li>Специальный вопрос — нисходящий тон с сильным ядром.</li>
+          </ul>
+        </div>
+
+        <p class="note">Сопоставление дано как учебный пример типичных различий; точные формулировки — в статье А.В. Самолиной.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. РИФМОВКИ ================= -->
+  <section class="slide" aria-label="Рифмовки как средство формирования фонетических навыков">
+    <div class="slide-inner">
+      <p class="eyebrow">Блок 6 · С.В. Куляпина</p>
+      <h2>Рифмовки как средство формирования фонетических навыков</h2>
+
+      <ul class="points">
+        <li>Рифмовка создаёт <mark>ритмическую опору</mark>: она задаёт ударение, темп и паузы, которые ребёнку трудно удержать в обычной речи.</li>
+        <li>Многократное повторение внутри игры <b>снимает монотонность</b> тренировки и удерживает внимание.</li>
+        <li>Работа идёт одновременно на <b>слухо-произносительный навык</b> и на запоминание языкового материала.</li>
+      </ul>
+
+      <div class="interactive">
+        <p class="invite">Нажми на карточку — увидишь пример.</p>
+        <div class="acc-list">
+
+          <div class="acc">
+            <button type="button" class="acc-head" aria-expanded="false" aria-controls="rh1">Ритм и ударение</button>
+            <div class="acc-body" id="rh1" hidden>
+              <span class="acc-lvl">Что отрабатывается</span>
+              Хлопки и шаги под рифмовку помогают почувствовать чередование ударных и неударных слогов.<br>
+              <i>Учебный пример:</i> «Rain, rain, go away, / Come again another day».
+            </div>
+          </div>
+
+          <div class="acc">
+            <button type="button" class="acc-head" aria-expanded="false" aria-controls="rh2">Отдельный звук</button>
+            <div class="acc-body" id="rh2" hidden>
+              <span class="acc-lvl">Что отрабатывается</span>
+              Рифмующиеся слова подбираются так, чтобы нужный звук повторялся многократно и в разных позициях.<br>
+              <i>Учебный пример:</i> «A big black bug bites a big black bear» — повтор [b].
+            </div>
+          </div>
+
+          <div class="acc">
+            <button type="button" class="acc-head" aria-expanded="false" aria-controls="rh3">Интонация и темп</button>
+            <div class="acc-body" id="rh3" hidden>
+              <span class="acc-lvl">Что отрабатывается</span>
+              Проговаривание рифмовки с разной громкостью, скоростью и интонацией тренирует гибкость голоса.<br>
+              <i>Учебный пример:</i> та же рифмовка шёпотом, затем быстро, затем как вопрос.
+            </div>
+          </div>
+
+        </div>
+        <p class="note">Примеры рифмовок — учебные, приведены для иллюстрации приёма.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 8. ФОНЕТИЧЕСКОЕ МОДЕЛИРОВАНИЕ ================= -->
+  <section class="slide" aria-label="Технология фонетического моделирования">
+    <div class="slide-inner">
+      <p class="eyebrow">Блок 7 · М.Л. Хотомлянская</p>
+      <h2>Технология фонетического моделирования</h2>
+
+      <ul class="points">
+        <li>Приём рассчитан на <b>дошкольников и младших школьников</b>, когда объяснение артикуляции словами малоэффективно.</li>
+        <li>Звук представляется как <mark>модель</mark>: образ, схема, движение, жест.</li>
+        <li>Движение идёт <b>от общего образа — к артикуляции — к звуку в слове и фразе</b>.</li>
+      </ul>
+
+      <div class="interactive">
+        <p class="invite">Открывай уровни по одному — от общего к частному.</p>
+        <div class="acc-list">
+
+          <div class="acc">
+            <button type="button" class="acc-head" aria-expanded="false" aria-controls="lvl1">Уровень 1. Образ звука</button>
+            <div class="acc-body" id="lvl1" hidden>
+              <span class="acc-lvl">Общее</span>
+              Ребёнок сначала знакомится с тем, «как это звучит»: звук связывается с ассоциацией или персонажем. Артикуляция пока не анализируется.<br>
+              <i>Учебный пример:</i> звук сопоставляется с жужжанием пчелы или шипением.
+            </div>
+          </div>
+
+          <div class="acc">
+            <button type="button" class="acc-head" aria-expanded="false" aria-controls="lvl2">Уровень 2. Схема артикуляции</button>
+            <div class="acc-body" id="lvl2" hidden>
+              <span class="acc-lvl">Частное</span>
+              Показывается, «что делает рот»: положение языка и губ, работа голоса. Это оформляется как видимая модель — схема или жест.<br>
+              <i>Учебный пример:</i> рука изображает язык, поднимающийся к альвеолам.
+            </div>
+          </div>
+
+          <div class="acc">
+            <button type="button" class="acc-head" aria-expanded="false" aria-controls="lvl3">Уровень 3. Звук в слове и фразе</button>
+            <div class="acc-body" id="lvl3" hidden>
+              <span class="acc-lvl">Включение в речь</span>
+              Отработанный звук переносится в слог, слово, рифмовку — так модель превращается в навык.<br>
+              <i>Учебный пример:</i> звук закрепляется в короткой рифмовке с хлопками.
+            </div>
+          </div>
+
+        </div>
+        <p class="note">Трёхуровневая схема — учебная интерпретация технологии; точные этапы описаны в статье М.Л. Хотомлянской.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 9. ПРОВЕРЬ СЕБЯ ================= -->
+  <section class="slide" aria-label="Проверь себя">
+    <div class="slide-inner">
+      <p class="eyebrow">Рефлексия · самопроверка</p>
+      <h2>Проверь себя</h2>
+      <p style="color:var(--muted);max-width:64ch;">Нажми на карточку, чтобы увидеть определение. Работают также <kbd>Enter</kbd> и <kbd>пробел</kbd>, когда карточка в фокусе.</p>
+
+      <div class="flip-tools">
+        <span class="flip-counter" id="flipCounter" aria-live="polite">Открыто: 0 / 12</span>
+        <button type="button" class="btn-reset" id="flipAll">Перевернуть все</button>
+        <button type="button" class="btn-reset" id="flipReset">Сбросить</button>
+      </div>
+
+      <div class="flip-grid" id="flipGrid">
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Автономия личности. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Автономия личности</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Способность учащегося самостоятельно управлять учебной деятельностью: ставить цели, выбирать стратегии, контролировать и корректировать результат.</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Оптимизация обучения. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Оптимизация обучения</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Выбор наилучшего варианта организации обучения при данных условиях, а не просто ускорение работы или увеличение объёма материала.</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Фонетический навык. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Фонетический навык</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Автоматизированное владение артикуляцией и интонированием, обеспечивающее правильное звуковое оформление речи.</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Фонетическая ошибка. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Фонетическая ошибка</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Искажение звучания (артикуляции, акцента), при котором смысл высказывания в целом сохраняется.</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Фонологическая ошибка. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Фонологическая ошибка</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Смешение или замена фонемы, ведущие к искажению смысла высказывания и коммуникативному сбою.</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Интонация. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Интонация</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Совокупность просодических средств — мелодики, ударения, темпа, ритма и пауз, — оформляющих высказывание.</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Интерференция. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Интерференция</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Перенос норм родного языка, в том числе интонационных моделей, в речь на иностранном языке.</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Рифмовка. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Рифмовка</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Короткий ритмически организованный текст, служащий опорой для отработки звука, ударения и интонации.</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Фонетическое моделирование. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Фонетическое моделирование</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Приём, при котором звук или артикуляция представляются ребёнку через образ, схему, жест или движение.</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Самокоррекция. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Самокоррекция</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Самостоятельное обнаружение и исправление ошибки учащимся без внешней подсказки преподавателя.</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Слухо-произносительный навык. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Слухо-произносительный навык</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Навык различения на слух и воспроизведения звуков, звукосочетаний и интонационных моделей.</span>
+            </span>
+          </span>
+        </button>
+
+        <button type="button" class="flip" aria-pressed="false" aria-label="Термин: Рефлексия. Нажми, чтобы увидеть определение">
+          <span class="flip-inner">
+            <span class="flip-face flip-front">
+              <span class="flip-term">Рефлексия</span>
+              <span class="flip-tag">термин</span>
+            </span>
+            <span class="flip-face flip-back">
+              <span class="flip-def">Осмысление учащимся собственных учебных действий и их результатов как основа развития автономии.</span>
+            </span>
+          </span>
+        </button>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 10. ВЫВОДЫ ================= -->
+  <section class="slide" aria-label="Выводы и чек-лист">
+    <div class="slide-inner">
+      <p class="eyebrow">Итог занятия</p>
+      <h2>Выводы и чек-лист</h2>
+
+      <ul class="check-list">
+        <li>Качество обучения фонетике измеряется <b>приращением умений</b>, а не объёмом выполненных упражнений.</li>
+        <li>Оптимизация — это <b>выбор наилучшего варианта при данных условиях</b>, а не ускорение программы.</li>
+        <li>Автономия ученика <b>развивается поэтапно</b>: цель → стратегия → самоконтроль → рефлексия.</li>
+        <li>Различай <b>фонетические и фонологические ошибки</b>: вторые требуют немедленной коррекции.</li>
+        <li>Рифмовка и фонетическое моделирование — <b>рабочие инструменты</b>, которые делают тренировку осмысленной и самостоятельной.</li>
+      </ul>
+
+      <div class="interactive" style="border-top-color:var(--accent);">
+        <p class="invite" style="color:var(--accent-ink);">Что забрать с собой на практику</p>
+        <div class="tabpanel" style="border:0;padding:0;background:transparent;">
+          <ul>
+            <li>Спросить ученика: <b>«Какой звук ты сегодня отрабатываешь и как поймёшь, что получилось?»</b></li>
+            <li>Дать инструмент самопроверки — запись голоса, эталон, карточку-схему артикуляции.</li>
+            <li>Завершать фонетический фрагмент короткой рефлексией на 1 минуту.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="src" style="margin-top:24px;">
+        <b>Источник материала:</b> Литонина Н.В. Оптимизация процесса обучения фонетике с помощью развития автономии личности // Иностранные языки в школе, 2016, №4, с. 46–51.
+        Дополнительно: Мильруд Р.П.; Самолина А.В. (2018, №12); Веренинова Ж.Б. (2018, №3); Хотомлянская М.Л. (2016, №7); Куляпина С.В.
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<!-- ================= НАВИГАЦИЯ ================= -->
+<div class="nav" role="navigation" aria-label="Навигация по слайдам">
+  <button type="button" class="nav-btn" id="prevBtn" aria-label="Предыдущий слайд">‹</button>
+  <span class="counter" id="counter" aria-live="polite">1 / 10</span>
+  <button type="button" class="nav-btn" id="nextBtn" aria-label="Следующий слайд">›</button>
+  <button type="button" class="fs-btn" id="fsBtn" aria-label="Полный экран">⛶ Экран</button>
+</div>
+
+<div class="bar" aria-hidden="true"><div class="bar-fill" id="barFill"></div></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. НАВИГАЦИЯ ПО СЛАЙДАМ
+     ============================================================ */
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var current = 0;
+
+  var counterEl = document.getElementById('counter');
+  var barFill = document.getElementById('barFill');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var fsBtn = document.getElementById('fsBtn');
+  var deck = document.getElementById('deck');
+
+  function render() {
+    var i;
+    for (i = 0; i < total; i++) {
+      if (i === current) {
+        slides[i].classList.add('active');
+      } else {
+        slides[i].classList.remove('active');
+      }
+    }
+    counterEl.textContent = (current + 1) + ' / ' + total;
+    barFill.style.width = ((current + 1) / total * 100) + '%';
+    prevBtn.disabled = (current === 0);
+    nextBtn.disabled = (current === total - 1);
+    slides[current].scrollTop = 0;
+  }
+
+  function goTo(n) {
+    if (n < 0 || n >= total || n === current) {
+      return;
+    }
+    current = n;
+    render();
+  }
+
+  function next() { goTo(current + 1); }
+  function prev() { goTo(current - 1); }
+
+  prevBtn.addEventListener('click', function () {
+    prev();
+    prevBtn.blur();
+  });
+
+  nextBtn.addEventListener('click', function () {
+    next();
+    nextBtn.blur();
+  });
+
+  render();
+
+  /* ============================================================
+     2. ПОЛНОЭКРАННЫЙ РЕЖИМ
+     ============================================================ */
+  function toggleFullscreen() {
+    var d = document;
+    var el = d.documentElement;
+    var fsEl = d.fullscreenElement || d.webkitFullscreenElement || d.msFullscreenElement;
+    var promise;
+
+    if (!fsEl) {
+      var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (!req) { return; }
+      try {
+        promise = req.call(el);
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch(function () {});
         }
-
-        function renderQuestion() {
-            if (currentIndex >= QUESTIONS.length) { finishTest(); return; }
-            var q = QUESTIONS[currentIndex];
-            answered = false;
-            qNumberEl.textContent = 'Кыым ' + (currentIndex + 1);
-            qTextEl.textContent = q.q;
-            currentQEl.textContent = currentIndex + 1;
-            progressFill.style.width = ((currentIndex / QUESTIONS.length) * 100) + '%';
-            optionsContainer.innerHTML = '';
-            explanationEl.classList.remove('show');
-            explanationEl.textContent = q.explanation || '';
-            nextBtn.disabled = true;
-            nextBtn.textContent = 'Аныгыскы кыым →';
-
-            q.options.forEach(function(opt, i) {
-                var div = document.createElement('div');
-                div.className = 'option';
-                div.innerHTML = '<span class="option-letter">' + String.fromCharCode(1040 + i) + '</span><span>' + opt + '</span>';
-                div.addEventListener('click', function() { selectOption(i); });
-                optionsContainer.appendChild(div);
-            });
+      } catch (e) {}
+    } else {
+      var exit = d.exitFullscreen || d.webkitExitFullscreen || d.msExitFullscreen;
+      if (!exit) { return; }
+      try {
+        promise = exit.call(d);
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch(function () {});
         }
+      } catch (e2) {}
+    }
+  }
 
-        function selectOption(index) {
-            if (answered) return;
-            answered = true;
-            var q = QUESTIONS[currentIndex];
-            optionsContainer.querySelectorAll('.option').forEach(function(opt, i) {
-                if (i === q.correct) opt.classList.add('correct');
-                if (i === index && i !== q.correct) opt.classList.add('wrong');
-            });
-            if (index === q.correct) score++;
-            scoreEl.textContent = score;
-            explanationEl.classList.add('show');
-            nextBtn.disabled = false;
+  fsBtn.addEventListener('click', function () {
+    toggleFullscreen();
+    fsBtn.blur();
+  });
+
+  /* ============================================================
+     3. КЛАВИАТУРА
+     ============================================================ */
+  function isInteractive(el) {
+    if (!el || !el.tagName) { return false; }
+    var tag = el.tagName.toUpperCase();
+    if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'SELECT' ||
+        tag === 'TEXTAREA' || tag === 'A' || tag === 'VIDEO' || tag === 'AUDIO') {
+      return true;
+    }
+    if (el.isContentEditable) { return true; }
+    var role = el.getAttribute ? el.getAttribute('role') : null;
+    if (role === 'tab' || role === 'button' || role === 'slider') { return true; }
+    return false;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    var key = e.key;
+
+    /* полный экран — работает всегда */
+    if (key === 'f' || key === 'F' || key === 'а' || key === 'А') {
+      if (!isInteractive(t) || t === fsBtn) {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+    }
+
+    if (isInteractive(t)) {
+      return; /* не мешаем интерактиву */
+    }
+
+    if (e.ctrlKey || e.metaKey || e.altKey) { return; }
+
+    switch (key) {
+      case 'ArrowRight':
+      case 'PageDown':
+        e.preventDefault();
+        next();
+        break;
+      case 'ArrowLeft':
+      case 'PageUp':
+        e.preventDefault();
+        prev();
+        break;
+      case ' ':
+      case 'Spacebar':
+        e.preventDefault();
+        next();
+        break;
+      case 'Home':
+        e.preventDefault();
+        goTo(0);
+        break;
+      case 'End':
+        e.preventDefault();
+        goTo(total - 1);
+        break;
+      default:
+        break;
+    }
+  }, false);
+
+  /* снятие фокуса с кнопок после клика мышью (не после клавиатуры) */
+  document.addEventListener('click', function (e) {
+    if (e.detail === 0) { return; }
+    var btn = e.target.closest ? e.target.closest('button') : null;
+    if (btn && btn !== fsBtn) {
+      btn.blur();
+    }
+  }, false);
+
+  /* ============================================================
+     4. СВАЙПЫ
+     ============================================================ */
+  var touchX = null;
+  var touchY = null;
+
+  deck.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { return; }
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+  }, { passive: true });
+
+  deck.addEventListener('touchend', function (e) {
+    if (touchX === null) { return; }
+    var dx = e.changedTouches[0].clientX - touchX;
+    var dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      if (dx < 0) { next(); } else { prev(); }
+    }
+    touchX = null;
+    touchY = null;
+  }, { passive: true });
+
+  /* ============================================================
+     5. МИНИ-КВИЗ
+     ============================================================ */
+  var quiz1 = document.getElementById('quiz1');
+  if (quiz1) {
+    var qopts = Array.prototype.slice.call(quiz1.querySelectorAll('.qopt'));
+    var qfb = quiz1.querySelector('.quiz-fb');
+    var qAnswered = false;
+
+    qopts.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (qAnswered) { return; }
+        var ok = btn.getAttribute('data-ok') === '1';
+        if (ok) {
+          qAnswered = true;
+          btn.classList.add('is-ok');
+          qopts.forEach(function (b) { b.disabled = true; });
+          qfb.hidden = false;
+          qfb.className = 'quiz-fb good';
+          qfb.textContent = 'Верно. Качество обучения определяется не объёмом выполненного, а осознанностью и приращением умений: ученик становится субъектом собственного учения.';
+        } else {
+          btn.classList.add('is-bad');
+          qfb.hidden = false;
+          qfb.className = 'quiz-fb bad';
+          qfb.textContent = 'Не совсем. Объём упражнений и новизна учебника сами по себе не гарантируют качества — попробуй ещё раз.';
+          window.setTimeout(function () {
+            btn.classList.remove('is-bad');
+          }, 900);
         }
+      });
+    });
+  }
 
-        nextBtn.addEventListener('click', function() {
-            currentIndex++;
-            if (currentIndex >= QUESTIONS.length) finishTest();
-            else renderQuestion();
+  /* ============================================================
+     6. МИНИ-СОРТИРОВКА
+     ============================================================ */
+  var sortItems = Array.prototype.slice.call(document.querySelectorAll('.sort-item'));
+
+  sortItems.forEach(function (item) {
+    var btns = Array.prototype.slice.call(item.querySelectorAll('.sbtn'));
+    var fb = item.querySelector('.sort-feedback');
+    var answer = item.getAttribute('data-answer');
+
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (item.classList.contains('done')) { return; }
+        var cat = b.getAttribute('data-cat');
+
+        if (cat === answer) {
+          b.classList.add('ok');
+          item.classList.add('done');
+          btns.forEach(function (x) {
+            x.disabled = true;
+          });
+          fb.hidden = false;
+          fb.className = 'sort-feedback good';
+          fb.textContent = 'Верно. ' + item.getAttribute('data-why');
+        } else {
+          b.classList.add('bad');
+          fb.hidden = false;
+          fb.className = 'sort-feedback bad';
+          fb.textContent = item.getAttribute('data-hint');
+          window.setTimeout(function () {
+            b.classList.remove('bad');
+          }, 950);
+        }
+      });
+    });
+  });
+
+  /* ============================================================
+     7. ТАБЫ
+     ============================================================ */
+  var allTabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+
+  allTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var list = Array.prototype.slice.call(
+        tab.parentNode.querySelectorAll('[role="tab"]')
+      );
+      list.forEach(function (t) {
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (t === tab) {
+          t.setAttribute('aria-selected', 'true');
+          if (panel) { panel.hidden = false; }
+        } else {
+          t.setAttribute('aria-selected', 'false');
+          if (panel) { panel.hidden = true; }
+        }
+      });
+    });
+  });
+
+  /* ============================================================
+     8. АККОРДЕОНЫ (по группам .acc-list)
+     ============================================================ */
+  var accLists = Array.prototype.slice.call(document.querySelectorAll('.acc-list'));
+
+  accLists.forEach(function (list) {
+    var heads = Array.prototype.slice.call(list.querySelectorAll('.acc-head'));
+
+    heads.forEach(function (h) {
+      h.addEventListener('click', function () {
+        var wasOpen = h.getAttribute('aria-expanded') === 'true';
+
+        heads.forEach(function (x) {
+          x.setAttribute('aria-expanded', 'false');
+          var body = document.getElementById(x.getAttribute('aria-controls'));
+          if (body) { body.hidden = true; }
         });
 
-        async function finishTest() {
-            if (testFinished) return;
-            testFinished = true;
-            clearInterval(timerInterval);
-            quizBlock.style.display = 'none';
-            resultCard.classList.add('show');
-            progressFill.style.width = '100%';
-            document.getElementById('final-score').textContent = score;
-            document.getElementById('result-name').innerHTML = '👤 <span>' + studentName + '</span> — ' + studentClass;
-            var percent = Math.round((score / QUESTIONS.length) * 100);
-            var msg = '';
-            if (percent >= 90) msg = 'Үчүгэй! Эн тиэмэни үчүгэйдик билэҕин!';
-            else if (percent >= 70) msg = 'Үчүгэй түмүк! Сорох түгэннэри хатылыахха наада.';
-            else if (percent >= 50) msg = 'Сөптөөх! Быраабылалары хатылыахха наада.';
-            else msg = 'Хатылыахха наада. Өссө төгүл холонон көр!';
-            document.getElementById('result-message').textContent = msg;
-
-            await saveResult(score);
-
-            var key = DONE_PREFIX + studentName.toLowerCase() + '_' + studentClass.toLowerCase();
-            localStorage.setItem(key, 'true');
+        if (!wasOpen) {
+          h.setAttribute('aria-expanded', 'true');
+          var b = document.getElementById(h.getAttribute('aria-controls'));
+          if (b) { b.hidden = false; }
         }
+      });
+    });
+  });
 
-        async function saveResult(scoreValue) {
-            var entry = {
-                name: studentName,
-                class: studentClass,
-                score: scoreValue,
-                total: QUESTIONS.length,
-                date: new Date().toLocaleString('ru-RU')
-            };
+  /* ============================================================
+     9. КОНСТРУКТОР ИЗ ФРАГМЕНТОВ
+     ============================================================ */
+  var buildSeq = [
+    'Оптимизация обучения фонетике',
+    '— это',
+    'выбор наилучшего варианта',
+    'обучения при данных условиях',
+    'с опорой на',
+    'самостоятельность ученика'
+  ];
 
-            try {
-                var results = JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]');
-                results.push(entry);
-                localStorage.setItem(RESULTS_KEY, JSON.stringify(results));
-            } catch (e) { console.log('[TYL] localStorage error:', e); }
+  var buildChips = document.getElementById('buildChips');
+  var buildTarget = document.getElementById('buildTarget');
+  var buildCount = document.getElementById('buildCount');
+  var buildReset = document.getElementById('buildReset');
+  var buildMsg = document.getElementById('buildMsg');
 
-            if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('http') === 0) {
-                for (var attempt = 1; attempt <= 3; attempt++) {
-                    try {
-                        await fetch(APPS_SCRIPT_URL, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            headers: { 'Content-Type': 'text/plain' },
-                            body: JSON.stringify(entry),
-                            keepalive: true
-                        });
-                        console.log('[TYL] Отправлено (попытка ' + attempt + ')');
-                        return;
-                    } catch (e) {
-                        console.log('[TYL] Попытка ' + attempt + ' не удалась:', e);
-                        await new Promise(function(r) { setTimeout(r, 1000 * attempt); });
-                    }
-                }
-                console.log('[TYL] Все попытки не удались — в очередь');
-                try {
-                    var pending = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
-                    pending.push(entry);
-                    localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
-                } catch (e) {}
-            }
+  var builtIndex = 0;
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    var i, j, tmp;
+    for (i = a.length - 1; i > 0; i--) {
+      j = Math.floor(Math.random() * (i + 1));
+      tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function renderBuild() {
+    if (builtIndex === 0) {
+      buildTarget.innerHTML = '<span class="ph">Здесь появится собранное определение…</span>';
+      buildTarget.classList.remove('filled');
+    } else {
+      var html = '';
+      var i;
+      for (i = 0; i < builtIndex; i++) {
+        html += '<span class="w">' + buildSeq[i] + '</span>';
+      }
+      buildTarget.innerHTML = html;
+      buildTarget.classList.add('filled');
+    }
+    buildCount.textContent = 'Собрано: ' + builtIndex + ' / ' + buildSeq.length;
+
+    if (builtIndex === buildSeq.length) {
+      buildMsg.hidden = false;
+      buildMsg.className = 'build-msg';
+      buildMsg.style.background = '';
+      buildMsg.style.borderLeftColor = '';
+      buildMsg.style.color = '';
+      buildMsg.textContent = 'Готово! Определение собрано полностью. Обрати внимание: в нём есть и «выбор наилучшего варианта», и «опора на самостоятельность» — именно это и связывает оптимизацию с автономией.';
+    } else {
+      buildMsg.hidden = true;
+      buildMsg.textContent = '';
+    }
+  }
+
+  function initBuild() {
+    builtIndex = 0;
+    buildChips.innerHTML = '';
+
+    shuffle(buildSeq).forEach(function (text) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = text;
+      b.setAttribute('data-text', text);
+
+      b.addEventListener('click', function () {
+        if (b.classList.contains('used')) { return; }
+
+        if (text === buildSeq[builtIndex]) {
+          b.classList.add('used');
+          builtIndex++;
+          renderBuild();
+        } else {
+          b.classList.add('bad');
+          window.setTimeout(function () {
+            b.classList.remove('bad');
+          }, 850);
+
+          buildMsg.hidden = false;
+          buildMsg.className = 'build-msg';
+          buildMsg.style.background = 'var(--err-soft)';
+          buildMsg.style.borderLeftColor = 'var(--err)';
+          buildMsg.style.color = '#7f1d1d';
+          if (builtIndex === 0) {
+            buildMsg.textContent = 'Начни с названия самого термина.';
+          } else {
+            buildMsg.textContent = 'Пока не то. Сверь порядок: термин → суть → условия → опора.';
+          }
+          window.setTimeout(function () {
+            if (builtIndex !== buildSeq.length) { buildMsg.hidden = true; }
+            buildMsg.style.background = '';
+            buildMsg.style.borderLeftColor = '';
+            buildMsg.style.color = '';
+            buildMsg.className = 'build-msg';
+          }, 1800);
         }
+      });
 
-        async function syncPending() {
-            var pending;
-            try {
-                pending = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
-            } catch (e) { return; }
-            if (pending.length === 0) return;
-            if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf('http') !== 0) return;
-            var remaining = [];
-            for (var i = 0; i < pending.length; i++) {
-                try {
-                    await fetch(APPS_SCRIPT_URL, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'text/plain' },
-                        body: JSON.stringify(pending[i]),
-                        keepalive: true
-                    });
-                    console.log('[TYL] Досылка из очереди:', pending[i].name);
-                } catch (e) {
-                    remaining.push(pending[i]);
-                }
-            }
-            try {
-                if (remaining.length > 0) {
-                    localStorage.setItem(PENDING_KEY, JSON.stringify(remaining));
-                } else {
-                    localStorage.removeItem(PENDING_KEY);
-                }
-            } catch (e) {}
-        }
-        window.addEventListener('load', syncPending);
+      buildChips.appendChild(b);
+    });
 
-        var teacherBtn = document.getElementById('teacher-btn');
-        var teacherModal = document.getElementById('teacher-modal');
-        var teacherAuth = document.getElementById('teacher-auth');
-        var teacherResults = document.getElementById('teacher-results');
-        var teacherPassword = document.getElementById('teacher-password');
-        var teacherLogin = document.getElementById('teacher-login');
-        var teacherClose = document.getElementById('teacher-close');
-        var teacherLogout = document.getElementById('teacher-logout');
-        var teacherTableContainer = document.getElementById('teacher-table-container');
-        var teacherCount = document.getElementById('teacher-count');
-        var exportCsvBtn = document.getElementById('export-csv');
-        var clearResultsBtn = document.getElementById('clear-results');
+    renderBuild();
+  }
 
-        teacherBtn.addEventListener('click', function() {
-            teacherModal.classList.add('show');
-            teacherAuth.style.display = 'block';
-            teacherResults.style.display = 'none';
-            teacherPassword.value = '';
-        });
+  if (buildChips && buildTarget) {
+    initBuild();
 
-        teacherClose.addEventListener('click', function() { teacherModal.classList.remove('show'); });
-        teacherLogout.addEventListener('click', function() { teacherModal.classList.remove('show'); });
+    buildReset.addEventListener('click', function () {
+      buildMsg.hidden = true;
+      initBuild();
+    });
+  }
 
-        teacherLogin.addEventListener('click', function() {
-            if (teacherPassword.value === TEACHER_PASSWORD) {
-                teacherAuth.style.display = 'none';
-                teacherResults.style.display = 'block';
-                renderTeacherTable();
-            } else {
-                alert('❌ Сыыһа пароль!');
-            }
-        });
+  /* ============================================================
+     10. ФЛИП-КАРТОЧКИ
+     ============================================================ */
+  var flips = Array.prototype.slice.call(document.querySelectorAll('.flip'));
+  var flipCounter = document.getElementById('flipCounter');
+  var flipAll = document.getElementById('flipAll');
+  var flipReset = document.getElementById('flipReset');
 
-        teacherPassword.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') teacherLogin.click();
-        });
+  function updateFlipCounter() {
+    var opened = 0;
+    flips.forEach(function (f) {
+      if (f.getAttribute('aria-pressed') === 'true') { opened++; }
+    });
+    flipCounter.textContent = 'Открыто: ' + opened + ' / ' + flips.length;
+  }
 
-        async function renderTeacherTable() {
-            var results = [];
-            if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.indexOf('http') === 0) {
-                try {
-                    teacherTableContainer.innerHTML = '<div class="empty-msg">⏳ Загрузка с сервера...</div>';
-                    var resp = await fetch(APPS_SCRIPT_URL);
-                    var rows = await resp.json();
-                    results = rows.slice(1).map(function(r) {
-                        return {
-                            name: r[0],
-                            class: r[1],
-                            score: r[2],
-                            total: r[3],
-                            percent: r[4],
-                            date: r[5]
-                        };
-                    });
-                } catch (e) {
-                    console.log('Сервер недоступен:', e);
-                    results = [];
-                }
-            }
+  flips.forEach(function (f) {
+    f.addEventListener('click', function () {
+      var on = f.getAttribute('aria-pressed') === 'true';
+      f.setAttribute('aria-pressed', on ? 'false' : 'true');
+      updateFlipCounter();
+    });
 
-            if (results.length === 0) {
-                try {
-                    results = JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]').map(function(r) {
-                        return {
-                            name: r.name,
-                            class: r.class,
-                            score: r.score,
-                            total: r.total,
-                            percent: Math.round((r.score / r.total) * 100) + '%',
-                            date: r.date
-                        };
-                    });
-                } catch (e) {}
-            }
+    /* клавиатура: Enter и пробел */
+    f.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        var on = f.getAttribute('aria-pressed') === 'true';
+        f.setAttribute('aria-pressed', on ? 'false' : 'true');
+        updateFlipCounter();
+      }
+    });
+  });
 
-            teacherCount.textContent = 'Барыта: ' + results.length;
+  if (flipAll) {
+    flipAll.addEventListener('click', function () {
+      flips.forEach(function (f) {
+        f.setAttribute('aria-pressed', 'true');
+      });
+      updateFlipCounter();
+    });
+  }
 
-            if (results.length === 0) {
-                teacherTableContainer.innerHTML = '<div class="empty-msg">Өссө туох да түмүк суох.</div>';
-                return;
-            }
+  if (flipReset) {
+    flipReset.addEventListener('click', function () {
+      flips.forEach(function (f) {
+        f.setAttribute('aria-pressed', 'false');
+      });
+      updateFlipCounter();
+    });
+  }
 
-            var html = '<table class="teacher-table"><thead><tr><th>#</th><th>Аат</th><th>Кылаас</th><th>Балл</th><th>%</th><th>Кэм</th></tr></thead><tbody>';
-            results.forEach(function(r, i) {
-                html += '<tr><td>' + (i + 1) + '</td><td>' + r.name + '</td><td>' + r.class + '</td><td>' + r.score + ' / ' + r.total + '</td><td><strong>' + r.percent + '</strong></td><td>' + r.date + '</td></tr>';
-            });
-            html += '</tbody></table>';
-            teacherTableContainer.innerHTML = html;
-        }
+  updateFlipCounter();
 
-        exportCsvBtn.addEventListener('click', function() {
-            var results;
-            try {
-                results = JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]');
-            } catch (e) { results = []; }
-            if (results.length === 0) { alert('Түмүк суох!'); return; }
-            var csv = '№,Аат,Кылаас,Балл,Уопсай,Процент,Кэм\n';
-            results.forEach(function(r, i) {
-                var percent = Math.round((r.score / r.total) * 100);
-                csv += (i + 1) + ',"' + r.name + '","' + r.class + '",' + r.score + ',' + r.total + ',' + percent + '%,"' + r.date + '"\n';
-            });
-            var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
-            var link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = 'tyl-sitime-results.csv';
-            link.click();
-        });
-
-        clearResultsBtn.addEventListener('click', function() {
-            if (!confirm('⚠️ Бары түмүктэри сотуоххун баҕараҕын дуо?')) return;
-            localStorage.removeItem(RESULTS_KEY);
-            Object.keys(localStorage).forEach(function(key) {
-                if (key.indexOf(DONE_PREFIX) === 0) localStorage.removeItem(key);
-            });
-            renderTeacherTable();
-        });
-
-    })();
-    </script>
+})();
+</script>
 </body>
 </html>
